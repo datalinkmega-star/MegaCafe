@@ -1,0 +1,3917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="إدارة الكافيهات">
+    <meta name="theme-color" content="#0a3b6e">
+    <title>إدارة الكافيهات</title>
+
+    <!-- iOS Home Screen & Browser Icons (tries logo.jpg -> logo.png -> auto-generated 512x512 PNG MEGA logo) -->
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="logo.jpg">
+    <link id="app-favicon" rel="icon" href="logo.jpg">
+
+    <style>
+        /* ==========================================
+           DESIGN TOKENS & RESET (100% OFFLINE CSS)
+           MEGA-Inspired Royal Blue & Warm Bronze/Amber
+           ========================================== */
+        :root {
+            --bg-body: #e2e8f0;
+            --bg-app: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-light: #94a3b8;
+            --border: #e2e8f0;
+
+            --brand-blue: #0b69b5;
+            --brand-blue-dark: #094a85;
+            --brand-blue-soft: #eff6ff;
+            --brand-amber: #d97706;
+            --brand-amber-dark: #b45309;
+            --brand-amber-soft: #fffbeb;
+
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --wa: #16a34a;
+            --wa-dark: #15803d;
+            --wa-soft: #dcfce7;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --purple: #6d28d9;
+            --purple-soft: #f5f3ff;
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            font-size: 15px;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        /* ==========================================
+           APP SHELL & HEADER
+           ========================================== */
+        .app-shell {
+            max-width: 480px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: var(--bg-app);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 30px rgba(15, 23, 42, 0.12);
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: linear-gradient(135deg, #0a3b6e 0%, #0b69b5 65%, #1682d6 100%);
+            color: #ffffff;
+            padding: calc(12px + var(--safe-top)) 16px 14px;
+            box-shadow: 0 4px 16px rgba(10, 59, 110, 0.28);
+            border-bottom: 2px solid rgba(217, 119, 6, 0.45);
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .brand-logo-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .header-title {
+            font-size: 16.5px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .header-subtitle {
+            font-size: 11.5px;
+            color: #dbeafe;
+            font-weight: 500;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* ==========================================
+           MAIN CONTENT & SCREENS
+           ========================================== */
+        .app-main {
+            flex: 1;
+            padding: 14px 14px calc(86px + var(--safe-bottom));
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            animation: fadeUp 0.2s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================
+           CARDS, FORMS & INPUTS
+           ========================================== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .card-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .bg-blue-soft { background: var(--brand-blue-soft); color: var(--brand-blue); }
+        .bg-amber-soft { background: var(--brand-amber-soft); color: var(--brand-amber); }
+        .bg-green-soft { background: var(--green-soft); color: var(--green); }
+        .bg-red-soft { background: var(--red-soft); color: var(--red); }
+        .bg-purple-soft { background: var(--purple-soft); color: var(--purple); }
+        .bg-wa-soft { background: var(--wa-soft); color: var(--wa-dark); }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+
+        .req { color: var(--red); }
+
+        .input, .select, .textarea {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color 0.15s ease, background 0.15s ease;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .textarea {
+            resize: vertical;
+            min-height: 195px;
+            line-height: 1.65;
+            font-size: 13px;
+        }
+
+        .select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 10px center;
+            padding-left: 32px;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--brand-blue);
+            background: #ffffff;
+        }
+
+        .input-readonly {
+            background: var(--red-soft);
+            border-color: #fecaca;
+            color: var(--red);
+            font-weight: 800;
+        }
+
+        .input-readonly.is-paid {
+            background: var(--green-soft);
+            border-color: #a7f3d0;
+            color: var(--green);
+        }
+
+        .ltr {
+            direction: ltr;
+            text-align: right;
+        }
+
+        /* Toggle checkbox bar */
+        .check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 11px;
+            padding: 9px 12px;
+            cursor: pointer;
+        }
+
+        .check-row-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #166534;
+        }
+
+        .check-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--wa);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Segmented Control */
+        .segmented {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .segmented-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 4px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .seg-btn.active {
+            background: #ffffff;
+            color: var(--brand-blue);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-blue { background: var(--brand-blue); box-shadow: 0 4px 12px rgba(11, 105, 181, 0.28); }
+        .btn-green { background: var(--green); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+        .btn-wa { background: var(--wa); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28); }
+        .btn-amber { background: var(--brand-amber); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28); }
+        .btn-red { background: var(--red); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); }
+        .btn-dark { background: #1e293b; }
+        .btn-soft { background: #f1f5f9; color: #334155; box-shadow: none; }
+        .btn-sm { padding: 8px 11px; font-size: 12px; border-radius: 10px; width: auto; }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--red);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 12.5px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            border: 1px solid transparent;
+        }
+
+        .info-box.green { background: var(--green-soft); border-color: #a7f3d0; }
+        .info-box.blue { background: var(--brand-blue-soft); border-color: #bfdbfe; }
+        .info-box.amber { background: var(--brand-amber-soft); border-color: #fde68a; }
+        .info-box.red { background: var(--red-soft); border-color: #fecaca; }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .info-label { color: var(--text-muted); font-weight: 600; }
+        .info-val { font-weight: 800; color: var(--text-main); }
+
+        /* ==========================================
+           LISTS, BADGES & SEARCH
+           ========================================== */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2px;
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        .search-wrap .input {
+            padding-right: 36px;
+        }
+
+        .list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 13px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .item-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .item-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .item-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .badge-green { background: var(--green-soft); color: var(--green); }
+        .badge-wa { background: var(--wa-soft); color: var(--wa-dark); }
+        .badge-red { background: var(--red-soft); color: var(--red); }
+        .badge-amber { background: var(--brand-amber-soft); color: var(--brand-amber-dark); }
+        .badge-blue { background: var(--brand-blue-soft); color: var(--brand-blue); }
+        .badge-slate { background: #f1f5f9; color: #475569; }
+
+        .phone-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 9px;
+            background: var(--green-soft);
+            color: var(--green);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            direction: ltr;
+        }
+
+        .metrics-box {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .metric-lbl {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .metric-val {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 7px;
+            padding-top: 7px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .item-actions.space-between {
+            justify-content: space-between;
+        }
+
+        .action-pill {
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.1s ease;
+        }
+
+        .action-pill:active { transform: scale(0.96); }
+        .action-edit { background: #f1f5f9; color: #334155; }
+        .action-del { background: var(--red-soft); color: var(--red); }
+        .action-wa { background: var(--wa-soft); color: var(--wa-dark); }
+        .action-stmt { background: var(--brand-amber-soft); color: var(--brand-amber-dark); }
+
+        .empty-state {
+            background: #ffffff;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 24px 16px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        /* Unpaid Batches Selectable Cards (Screen 4) */
+        .batch-select-box {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: 14px;
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .batch-option {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 10px 11px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .batch-option.selected {
+            border-color: var(--brand-amber);
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+            background: #fffdf5;
+        }
+
+        /* ==========================================
+           REPORTS: CHIPS, KPI CARDS & TABLES
+           ========================================== */
+        .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: #475569;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--brand-blue);
+            color: #ffffff;
+            border-color: var(--brand-blue);
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .kpi-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .kpi-val {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .kpi-sub {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .profit-banner {
+            background: linear-gradient(135deg, #0a3b6e 0%, #0b69b5 60%, #1682d6 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 6px 18px rgba(11, 105, 181, 0.26);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-right: 4px solid var(--brand-amber);
+        }
+
+        .profit-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .profit-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 520px;
+            font-size: 12px;
+        }
+
+        .report-table th, .report-table td {
+            padding: 9px 10px;
+            text-align: right;
+            border-bottom: 1px solid #f1f5f9;
+            white-space: nowrap;
+        }
+
+        .report-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 800;
+            font-size: 11px;
+        }
+
+        .report-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-green { color: var(--green); }
+        .text-red { color: var(--red); }
+        .text-blue { color: var(--brand-blue); }
+        .text-amber { color: var(--brand-amber-dark); }
+
+        /* ==========================================
+           FIXED BOTTOM NAVIGATION
+           ========================================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            padding: 6px 4px calc(6px + var(--safe-bottom));
+            z-index: 35;
+            box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 2px;
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            border-radius: 11px;
+            padding: 6px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-btn span {
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .nav-btn.active {
+            background: var(--brand-blue-soft);
+            color: var(--brand-blue);
+        }
+
+        /* ==========================================
+           MODALS & DESIGNED INVOICE TEMPLATE
+           ========================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.62);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.28);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 2px 0;
+        }
+
+        /* Designed Invoice Card Preview */
+        .invoice-paper {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        .inv-header {
+            background: linear-gradient(135deg, #0a3b6e 0%, #0b69b5 65%, #1682d6 100%);
+            color: #ffffff;
+            padding: 14px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 4px solid #d97706;
+        }
+
+        .inv-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .inv-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .inv-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .inv-sub {
+            font-size: 11px;
+            color: #dbeafe;
+            margin-top: 2px;
+        }
+
+        .inv-num-box {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 9px;
+            padding: 4px 8px;
+            flex-shrink: 0;
+        }
+
+        .inv-num-lbl {
+            font-size: 9.5px;
+            color: #dbeafe;
+            display: block;
+        }
+
+        .inv-num-val {
+            font-size: 12px;
+            font-weight: 800;
+            direction: ltr;
+            display: block;
+        }
+
+        .inv-body {
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .inv-stamp-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 9px;
+            border-bottom: 1.5px dashed #cbd5e1;
+        }
+
+        .inv-cafe-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .inv-cafe-phone {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            direction: ltr;
+            text-align: right;
+        }
+
+        .inv-stamp {
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            border: 1.5px solid transparent;
+            white-space: nowrap;
+        }
+
+        .inv-stamp.full { background: var(--green-soft); color: #047857; border-color: #34d399; }
+        .inv-stamp.partial { background: var(--brand-amber-soft); color: #b45309; border-color: #fbbf24; }
+        .inv-stamp.unpaid { background: var(--red-soft); color: #b91c1c; border-color: #f87171; }
+        .inv-stamp.stmt { background: var(--brand-blue-soft); color: #0b69b5; border-color: #60a5fa; }
+
+        .inv-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .inv-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .inv-row.highlight {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            font-weight: 800;
+        }
+
+        .inv-row.paid-hl {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            font-weight: 800;
+            color: #065f46;
+        }
+
+        .inv-row.rem-hl {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            font-weight: 800;
+            color: #991b1b;
+        }
+
+        .inv-row-lbl { color: #475569; font-weight: 600; }
+        .inv-row-val { font-weight: 800; color: var(--text-main); white-space: nowrap; }
+        .inv-row.paid-hl .inv-row-lbl, .inv-row.paid-hl .inv-row-val { color: #065f46; }
+        .inv-row.rem-hl .inv-row-lbl, .inv-row.rem-hl .inv-row-val { color: #991b1b; }
+
+        .inv-debt-banner {
+            border-radius: 11px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .inv-debt-banner.zero {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .inv-debt-banner.has-debt {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .inv-footer {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 8px 14px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .inv-meta-note {
+            font-size: 11.5px;
+            color: #475569;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 7px 9px;
+            border-right: 3px solid var(--brand-blue);
+        }
+
+        .inv-phone-warn {
+            font-size: 11.5px;
+            color: #b45309;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-weight: 700;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: calc(74px + var(--safe-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            width: calc(100% - 32px);
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 11px 14px;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: fadeUp 0.2s ease-out;
+        }
+
+        .toast.success { background: var(--green); }
+        .toast.error { background: var(--red); }
+        .toast.info { background: #1e293b; }
+
+        .hidden { display: none !important; }
+
+        /* ==========================================
+           PRINT STYLES (REPORT + SINGLE INVOICE)
+           ========================================== */
+        .print-only { display: none; }
+
+        @media print {
+            body, html { background: #ffffff !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .app-shell { max-width: 100% !important; box-shadow: none !important; background: #ffffff !important; }
+            .app-main { padding: 0 !important; }
+            .card, .kpi-card, .item-card { box-shadow: none !important; break-inside: avoid; }
+            .profit-banner { background: #eff6ff !important; color: #0f172a !important; border: 1px solid #cbd5e1; }
+            .profit-divider { background: #cbd5e1 !important; }
+            .table-scroll { overflow: visible !important; }
+
+            body.printing-invoice .app-shell { display: none !important; }
+            body.printing-invoice #invoice-modal {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+            body.printing-invoice #invoice-modal .modal-box {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                padding: 0 !important;
+            }
+            body.printing-invoice #invoice-preview-pane { display: block !important; }
+            body.printing-invoice .inv-header {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sticky Top Header with MEGA Logo Badge -->
+        <header class="app-header no-print">
+            <div class="header-row">
+                <div class="header-brand">
+                    <div class="brand-logo-badge" id="header-logo-container">
+                        <img id="header-logo-img" src="logo.jpg" alt="MEGA Logo" onerror="handleHeaderLogoError(this)">
+                    </div>
+                    <div>
+                        <div class="header-title">إدارة الكافيهات</div>
+                        <div id="header-subtitle" class="header-subtitle">تسجيل وإدارة بيانات الكافيهات</div>
+                    </div>
+                </div>
+                <button class="icon-btn" onclick="openDataModal()" title="الإعدادات والبيانات والنسخ الاحتياطي" aria-label="إدارة البيانات">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <!-- SCREEN 1: الكافيهات -->
+            <section id="screen-cafes" class="screen active">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title" id="cafe-form-title">
+                            <span class="title-badge bg-blue-soft">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            </span>
+                            تسجيل كافيه جديد
+                        </div>
+                        <button id="cancel-cafe-edit" class="link-btn hidden" onclick="resetCafeForm()">إلغاء التعديل</button>
+                    </div>
+
+                    <form id="cafe-form" class="form-stack">
+                        <input type="hidden" id="cafe-id">
+                        <div class="field">
+                            <label>اسم الكافيه <span class="req">*</span></label>
+                            <input type="text" id="cafe-name" class="input" required placeholder="مثال: كافيه القصر">
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>رقم واتساب / تليفون <span class="req">*</span></label>
+                                <input type="tel" id="cafe-phone" class="input ltr" required placeholder="010xxxxxxxx">
+                            </div>
+                            <div class="field">
+                                <label>قيمة الكروت (ج.م) <span class="req">*</span></label>
+                                <input type="number" id="cafe-card-value" class="input" required min="0" step="any" placeholder="1000">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>اسم الباقة <span class="req">*</span></label>
+                            <input type="text" id="cafe-package" class="input" required placeholder="مثال: باقة سوبر 250 جيجا">
+                        </div>
+                        <button type="submit" id="cafe-submit-btn" class="btn btn-blue">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                            <span>حفظ بيانات الكافيه</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="search-wrap">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="cafe-search" class="input" placeholder="ابحث باسم الكافيه أو رقم التليفون..." oninput="renderCafes()">
+                </div>
+
+                <div>
+                    <div class="section-head">
+                        <span class="section-title">الكافيهات المسجلة (<span id="cafes-count">0</span>)</span>
+                    </div>
+                    <div id="cafes-list" class="list-stack"></div>
+                </div>
+            </section>
+
+            <!-- SCREEN 2: شحن الباقات -->
+            <section id="screen-recharges" class="screen">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="title-badge bg-green-soft">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            </span>
+                            تسجيل شحن باقة
+                        </div>
+                    </div>
+
+                    <form id="recharge-form" class="form-stack">
+                        <div class="field">
+                            <label>اختر الكافيه <span class="req">*</span></label>
+                            <select id="recharge-cafe-select" class="select" required onchange="onRechargeCafeChange()">
+                                <option value="">-- اختر الكافيه --</option>
+                            </select>
+                        </div>
+
+                        <div id="recharge-cafe-info" class="info-box green hidden">
+                            <div class="info-row"><span class="info-label">اسم الكافيه:</span><span id="rc-info-name" class="info-val">-</span></div>
+                            <div class="info-row"><span class="info-label">رقم التليفون:</span><span id="rc-info-phone" class="info-val ltr">-</span></div>
+                            <div class="info-row"><span class="info-label">اسم الباقة:</span><span id="rc-info-package" class="info-val text-green">-</span></div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>المبلغ المسدد (ج.م) <span class="req">*</span></label>
+                                <input type="number" id="recharge-amount" class="input" required min="1" step="any" placeholder="450">
+                            </div>
+                            <div class="field">
+                                <label>التاريخ <span class="req">*</span></label>
+                                <input type="date" id="recharge-date" class="input" required>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>ملاحظات (اختياري)</label>
+                            <input type="text" id="recharge-notes" class="input" placeholder="مثال: تجديد شهري / باقة إضافية">
+                        </div>
+
+                        <button type="submit" class="btn btn-green">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>تسجيل شحن الباقة</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div>
+                    <div class="section-head">
+                        <span class="section-title">سجل شحن الباقات (<span id="recharges-count">0</span>)</span>
+                        <select id="recharge-filter-cafe" class="select" style="width:auto;padding:5px 28px 5px 10px;font-size:12px;" onchange="renderRecharges()">
+                            <option value="all">كل الكافيهات</option>
+                        </select>
+                    </div>
+                    <div id="recharges-list" class="list-stack"></div>
+                </div>
+            </section>
+
+            <!-- SCREEN 3: تسليم دفعات الكروت -->
+            <section id="screen-deliveries" class="screen">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="title-badge bg-blue-soft">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            </span>
+                            تسليم دفعة كروت
+                        </div>
+                        <span id="delivery-status-preview" class="badge badge-green hidden">مدفوع بالكامل</span>
+                    </div>
+
+                    <form id="delivery-form" class="form-stack">
+                        <div class="field">
+                            <label>اختر الكافيه <span class="req">*</span></label>
+                            <select id="delivery-cafe-select" class="select" required onchange="onDeliveryCafeChange()">
+                                <option value="">-- اختر الكافيه --</option>
+                            </select>
+                        </div>
+
+                        <div id="delivery-cafe-info" class="info-box blue hidden">
+                            <div class="info-row">
+                                <span id="dl-info-name" class="info-val">-</span>
+                                <span id="dl-info-phone" class="info-val text-blue ltr">-</span>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>قيمة دفعة الكروت (ج.م) <span class="req">*</span></label>
+                                <input type="number" id="delivery-value" class="input" required min="1" step="any" placeholder="1000" oninput="onDeliveryValueInput()">
+                            </div>
+                            <div class="field">
+                                <label>مصروفات التسليم (ج.م)</label>
+                                <input type="number" id="delivery-expense" class="input" min="0" step="any" value="0">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>نوع السداد <span class="req">*</span></label>
+                            <input type="hidden" id="delivery-payment-type" value="نقدي">
+                            <div class="segmented" id="delivery-pay-segmented">
+                                <button type="button" class="seg-btn active" data-type="نقدي" onclick="setDeliveryPayType('نقدي')">نقدي</button>
+                                <button type="button" class="seg-btn" data-type="آجل" onclick="setDeliveryPayType('آجل')">آجل</button>
+                                <button type="button" class="seg-btn" data-type="فودافون كاش" onclick="setDeliveryPayType('فودافون كاش')">فودافون كاش</button>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>المدفوع الآن (ج.م) <span class="req">*</span></label>
+                                <input type="number" id="delivery-paid" class="input" required min="0" step="any" value="0" oninput="recalcDeliveryRemaining()">
+                            </div>
+                            <div class="field">
+                                <label>المتبقي (تلقائي)</label>
+                                <input type="text" id="delivery-remaining" class="input input-readonly is-paid" readonly value="0 ج.م">
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>التاريخ <span class="req">*</span></label>
+                                <input type="date" id="delivery-date" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>ملاحظات / تفاصيل الكروت</label>
+                                <input type="text" id="delivery-notes" class="input" placeholder="مثال: 100 كارت فئة 10">
+                            </div>
+                        </div>
+
+                        <label class="check-row" for="delivery-send-wa">
+                            <span class="check-row-left">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.59 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.46-8.41zM12.04 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.92 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                                <span>فتح فاتورة واتساب للعميل بعد الحفظ</span>
+                            </span>
+                            <input type="checkbox" id="delivery-send-wa" checked>
+                        </label>
+
+                        <button type="submit" class="btn btn-blue">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            <span>تأكيد تسليم الكروت</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div>
+                    <div class="section-head">
+                        <span class="section-title">سجل تسليم الكروت (<span id="deliveries-count">0</span>)</span>
+                    </div>
+                    <div id="deliveries-list" class="list-stack"></div>
+                </div>
+            </section>
+
+            <!-- SCREEN 4: استكمال الدفع -->
+            <section id="screen-payments" class="screen">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="title-badge bg-amber-soft">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </span>
+                            استكمال دفع دفعات الكروت
+                        </div>
+                        <span id="payment-status-preview" class="badge badge-amber hidden">سداد</span>
+                    </div>
+
+                    <form id="payment-form" class="form-stack">
+                        <div class="field">
+                            <label>اختر العميل (الكافيه) <span class="req">*</span></label>
+                            <select id="payment-cafe-select" class="select" required onchange="onPaymentCafeChange()">
+                                <option value="">-- اختر الكافيه --</option>
+                            </select>
+                        </div>
+
+                        <div id="payment-cafe-info" class="info-box amber hidden">
+                            <div class="info-row"><span class="info-label">اسم العميل:</span><span id="pay-info-name" class="info-val">-</span></div>
+                            <div class="info-row"><span class="info-label">رقم التليفون:</span><span id="pay-info-phone" class="info-val ltr">-</span></div>
+                            <div class="info-row"><span class="info-label">إجمالي المتبقي على العميل:</span><span id="pay-info-total-debt" class="info-val text-red">0 ج.م</span></div>
+                        </div>
+
+                        <div id="unpaid-batches-wrapper" class="hidden">
+                            <label style="display:block;font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">
+                                دفعة الكروت المتبقي عليها مبالغ (اضغط لاختيار الدفعة):
+                            </label>
+                            <div id="unpaid-batches-box" class="batch-select-box"></div>
+                        </div>
+
+                        <input type="hidden" id="payment-delivery-id">
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>المبلغ المسدد (ج.م) <span class="req">*</span></label>
+                                <input type="number" id="payment-amount" class="input" required min="1" step="any" placeholder="0" oninput="updatePaymentStatusPreview()">
+                            </div>
+                            <div class="field">
+                                <label>طريقة السداد <span class="req">*</span></label>
+                                <select id="payment-method" class="select">
+                                    <option value="نقدي">نقدي</option>
+                                    <option value="فودافون كاش">فودافون كاش</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>تاريخ السداد <span class="req">*</span></label>
+                            <input type="date" id="payment-date" class="input" required>
+                        </div>
+
+                        <label class="check-row" for="payment-send-wa">
+                            <span class="check-row-left">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.59 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.46-8.41zM12.04 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.92 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                                <span>فتح إيصال واتساب للعميل بعد الحفظ</span>
+                            </span>
+                            <input type="checkbox" id="payment-send-wa" checked>
+                        </label>
+
+                        <button type="submit" class="btn btn-amber">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>تأكيد استكمال الدفع</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div>
+                    <div class="section-head">
+                        <span class="section-title">سجل استكمال الدفعات (<span id="payments-count">0</span>)</span>
+                    </div>
+                    <div id="payments-list" class="list-stack"></div>
+                </div>
+            </section>
+
+            <!-- SCREEN 5: المصروفات -->
+            <section id="screen-expenses" class="screen">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="title-badge bg-red-soft">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            </span>
+                            تسجيل مصروف عام
+                        </div>
+                    </div>
+
+                    <form id="expense-form" class="form-stack">
+                        <div class="field">
+                            <label>البيان / الوصف <span class="req">*</span></label>
+                            <input type="text" id="expense-desc" class="input" required placeholder="مثال: صيانة راوتر / طباعة كروت / مواصلات">
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>المبلغ (ج.م) <span class="req">*</span></label>
+                                <input type="number" id="expense-amount" class="input" required min="1" step="any" placeholder="150">
+                            </div>
+                            <div class="field">
+                                <label>التاريخ <span class="req">*</span></label>
+                                <input type="date" id="expense-date" class="input" required>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>تسكين المصروف على</label>
+                            <select id="expense-cafe-select" class="select">
+                                <option value="general">مصروف عام (غير مخصص لكافيه)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-red">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                            <span>حفظ المصروف</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="info-box red">
+                    <div class="info-row">
+                        <span style="font-weight:800;color:#991b1b;">إجمالي المصروفات المعروضة:</span>
+                        <span id="expenses-total-banner" style="font-size:16px;font-weight:800;color:var(--red);">0 ج.م</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-head">
+                        <span class="section-title">سجل المصروفات (<span id="expenses-count">0</span>)</span>
+                        <select id="expense-filter-cafe" class="select" style="width:auto;padding:5px 28px 5px 10px;font-size:12px;" onchange="renderExpenses()">
+                            <option value="all">الكل</option>
+                            <option value="general">مصروفات عامة فقط</option>
+                        </select>
+                    </div>
+                    <div id="expenses-list" class="list-stack"></div>
+                </div>
+            </section>
+
+            <!-- SCREEN 6: التقارير -->
+            <section id="screen-reports" class="screen">
+                <div class="card no-print">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="title-badge bg-purple-soft">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            </span>
+                            تصفية التقارير
+                        </div>
+                    </div>
+
+                    <div class="form-stack">
+                        <div class="chips-row" id="report-chips">
+                            <button type="button" class="chip active" data-range="all" onclick="setReportRange('all')">الكل</button>
+                            <button type="button" class="chip" data-range="today" onclick="setReportRange('today')">اليوم</button>
+                            <button type="button" class="chip" data-range="week" onclick="setReportRange('week')">هذا الأسبوع</button>
+                            <button type="button" class="chip" data-range="month" onclick="setReportRange('month')">هذا الشهر</button>
+                        </div>
+
+                        <div class="field">
+                            <label>الكافيه</label>
+                            <select id="report-cafe-filter" class="select" onchange="renderReports()">
+                                <option value="all">الكل (الإجمالي العام)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>من تاريخ</label>
+                                <input type="date" id="report-date-from" class="input" onchange="onCustomDateFilter()">
+                            </div>
+                            <div class="field">
+                                <label>إلى تاريخ</label>
+                                <input type="date" id="report-date-to" class="input" onchange="onCustomDateFilter()">
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <button type="button" class="btn btn-green btn-sm" style="width:100%;" onclick="exportReportCSV()">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span>تصدير Excel (CSV)</span>
+                            </button>
+                            <button type="button" class="btn btn-dark btn-sm" style="width:100%;" onclick="triggerPrint()">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                <span>طباعة التقرير</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="print-only" style="text-align:center;border-bottom:2px solid #cbd5e1;padding-bottom:10px;margin-bottom:10px;">
+                    <h2 id="print-brand-heading" style="font-size:18px;font-weight:800;">تقرير إدارة الكافيهات - MEGA</h2>
+                    <p id="print-summary-text" style="font-size:12px;color:#475569;margin-top:4px;"></p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">إجمالي قيمة الكروت المسلمة</div>
+                        <div id="kpi-sales" class="kpi-val text-blue">0 ج.م</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">إجمالي التحصيل النقدي</div>
+                        <div id="kpi-collected" class="kpi-val text-green">0 ج.م</div>
+                        <div id="kpi-collected-breakdown" class="kpi-sub">نقدي: 0 | كاش: 0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">إجمالي الآجل المتبقي</div>
+                        <div id="kpi-remaining" class="kpi-val text-amber">0 ج.م</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">إجمالي شحن الباقات</div>
+                        <div id="kpi-recharges" class="kpi-val text-blue">0 ج.م</div>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="info-row">
+                        <div>
+                            <div class="kpi-lbl">إجمالي المصروفات (تسليم + عامة)</div>
+                            <div id="kpi-expenses-breakdown" class="kpi-sub">تسليم: 0 | عامة: 0</div>
+                        </div>
+                        <div id="kpi-expenses" class="kpi-val text-red" style="margin-top:0;">0 ج.م</div>
+                    </div>
+                </div>
+
+                <div class="profit-banner">
+                    <div class="profit-row">
+                        <div>
+                            <div style="font-size:12.5px;font-weight:700;">صافي الربح الفعلي</div>
+                            <div style="font-size:10.5px;opacity:0.85;">التحصيل الفعلي - شحن الباقات - المصروفات</div>
+                        </div>
+                        <div id="kpi-actual-profit" style="font-size:18px;font-weight:800;">0 ج.م</div>
+                    </div>
+                    <div class="profit-divider"></div>
+                    <div class="profit-row">
+                        <div>
+                            <div style="font-size:12.5px;font-weight:700;">صافي الربح المتوقع</div>
+                            <div style="font-size:10.5px;opacity:0.85;">إجمالي المبيعات - شحن الباقات - المصروفات</div>
+                        </div>
+                        <div id="kpi-expected-profit" style="font-size:18px;font-weight:800;color:#fde68a;">0 ج.م</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-head">
+                        <span class="section-title">إجمالي لكل كافيه</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>الكافيه</th>
+                                    <th>المبيعات</th>
+                                    <th>التحصيل</th>
+                                    <th>المتبقي</th>
+                                    <th>الشحن</th>
+                                    <th>المصروفات</th>
+                                    <th>ربح فعلي</th>
+                                    <th>ربح متوقع</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-cafe-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-head">
+                        <span class="section-title">سجل تفصيلي لكل المدخلات (<span id="report-ops-count">0</span>)</span>
+                    </div>
+                    <div id="report-ops-list" class="list-stack"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Fixed Bottom Navigation -->
+        <nav class="bottom-nav no-print">
+            <div class="nav-grid">
+                <button class="nav-btn active" data-nav="cafes" onclick="switchScreen('cafes')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>الكافيهات</span>
+                </button>
+                <button class="nav-btn" data-nav="recharges" onclick="switchScreen('recharges')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>الشحن</span>
+                </button>
+                <button class="nav-btn" data-nav="deliveries" onclick="switchScreen('deliveries')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    <span>التسليم</span>
+                </button>
+                <button class="nav-btn" data-nav="payments" onclick="switchScreen('payments')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>استكمال</span>
+                </button>
+                <button class="nav-btn" data-nav="expenses" onclick="switchScreen('expenses')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+                    <span>مصروفات</span>
+                </button>
+                <button class="nav-btn" data-nav="reports" onclick="switchScreen('reports')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>التقارير</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- WHATSAPP INVOICE & RECEIPT PREVIEW MODAL -->
+    <div id="invoice-modal" class="modal-backdrop" onclick="if(event.target===this) closeInvoiceModal()">
+        <div class="modal-box">
+            <div class="info-row no-print" style="border-bottom:1px solid var(--border);padding-bottom:9px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="title-badge bg-wa-soft" style="width:28px;height:28px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.59 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.46-8.41zM12.04 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.92 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                    </span>
+                    <span id="invoice-modal-title" style="font-size:14.5px;font-weight:800;">فاتورة العميل (واتساب)</span>
+                </div>
+                <button class="link-btn" style="color:var(--text-muted);font-size:19px;" onclick="closeInvoiceModal()">✕</button>
+            </div>
+
+            <div class="segmented segmented-2 no-print" id="invoice-modal-tabs">
+                <button type="button" class="seg-btn active" data-tab="card" onclick="switchInvoiceTab('card')">تصميم الفاتورة</button>
+                <button type="button" class="seg-btn" data-tab="text" onclick="switchInvoiceTab('text')">نص الرسالة</button>
+            </div>
+
+            <div id="invoice-preview-pane">
+                <div class="invoice-paper" id="invoice-card-html"></div>
+            </div>
+
+            <div id="invoice-text-pane" class="hidden no-print">
+                <div class="field">
+                    <label>الرسالة الجاهزة للإرسال (يمكنك التعديل عليها قبل الإرسال)</label>
+                    <textarea id="invoice-message-text" class="textarea"></textarea>
+                </div>
+            </div>
+
+            <div id="invoice-phone-warn" class="inv-phone-warn hidden no-print"></div>
+
+            <div class="form-stack no-print" style="gap:8px;">
+                <button type="button" class="btn btn-wa" onclick="sendInvoiceWhatsAppText()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.59 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.46-8.41zM12.04 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.92 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                    <span>إرسال نص الفاتورة على واتساب</span>
+                </button>
+                <button type="button" class="btn btn-blue" onclick="shareInvoiceImageWhatsApp()">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span>إرسال صورة الفاتورة المصممة على واتساب</span>
+                </button>
+                <div class="grid-3">
+                    <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="copyInvoiceMessage()">نسخ النص</button>
+                    <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="downloadInvoicePng()">حفظ صورة</button>
+                    <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="printInvoiceModal()">طباعة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS, INVOICE TEMPLATE & BACKUP MODAL -->
+    <div id="data-modal" class="modal-backdrop no-print" onclick="if(event.target===this) closeDataModal()">
+        <div class="modal-box">
+            <div class="info-row" style="border-bottom:1px solid var(--border);padding-bottom:10px;">
+                <span style="font-size:15px;font-weight:800;">الإعدادات والنسخ الاحتياطي</span>
+                <button class="link-btn" style="color:var(--text-muted);font-size:18px;" onclick="closeDataModal()">✕</button>
+            </div>
+
+            <div class="form-stack" style="gap:9px;">
+                <div style="font-size:13px;font-weight:800;color:var(--brand-blue);">إعدادات الفاتورة والواتساب</div>
+                <div class="field">
+                    <label>اسم النشاط التجاري في الفاتورة</label>
+                    <input type="text" id="setting-brand-name" class="input" placeholder="MEGA">
+                </div>
+                <div class="field">
+                    <label>عبارة الشكر أسفل الفاتورة</label>
+                    <input type="text" id="setting-invoice-footer" class="input" placeholder="شكراً لتعاملكم معنا 🙏">
+                </div>
+                <div class="field">
+                    <label>تطبيق واتساب المفضّل عند الإرسال</label>
+                    <select id="setting-wa-app" class="select">
+                        <option value="auto">تلقائي (WhatsApp Business أولاً ثم العادي)</option>
+                        <option value="business">WhatsApp Business</option>
+                        <option value="whatsapp">WhatsApp العادي</option>
+                    </select>
+                </div>
+                <label class="check-row" for="setting-auto-open" style="background:#f8fafc;border-color:#e2e8f0;">
+                    <span class="check-row-left" style="color:var(--text-main);">فتح نافذة الفاتورة تلقائياً بعد الحفظ</span>
+                    <input type="checkbox" id="setting-auto-open">
+                </label>
+                <label class="check-row" for="setting-direct-wa" style="background:#f8fafc;border-color:#e2e8f0;">
+                    <span class="check-row-left" style="color:var(--text-main);">التحويل الفوري لشات واتساب بدون معاينة</span>
+                    <input type="checkbox" id="setting-direct-wa">
+                </label>
+                <button type="button" class="btn btn-wa btn-sm" style="width:100%;" onclick="saveAppSettings()">حفظ إعدادات الفاتورة والواتساب</button>
+            </div>
+
+            <div class="modal-divider"></div>
+
+            <div style="font-size:13px;font-weight:800;color:var(--text-main);">النسخ الاحتياطي والبيانات</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:-6px;">
+                تُحفظ بياناتك تلقائياً على جهازك وتعمل بدون إنترنت. يمكنك تصدير نسخة احتياطية JSON أو استعادتها في أي وقت.
+            </p>
+            <div class="form-stack">
+                <button type="button" class="btn btn-blue" onclick="exportBackupJSON()">تصدير نسخة احتياطية (JSON)</button>
+                <label class="btn btn-soft" style="cursor:pointer;">
+                    <span>استيراد نسخة احتياطية (JSON)</span>
+                    <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)">
+                </label>
+                <button type="button" class="btn btn-amber" onclick="requestLoadDemoData()">تحميل بيانات تجريبية</button>
+                <button type="button" class="btn btn-red" onclick="requestClearAllData()">مسح جميع البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="modal-backdrop no-print">
+        <div class="modal-box" style="text-align:center;max-width:340px;">
+            <div style="width:46px;height:46px;border-radius:50%;background:var(--red-soft);color:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div>
+                <div id="confirm-title" style="font-size:15px;font-weight:800;">تأكيد الإجراء</div>
+                <p id="confirm-message" style="font-size:12.5px;color:var(--text-muted);margin-top:4px;"></p>
+            </div>
+            <div class="grid-2">
+                <button type="button" id="confirm-yes-btn" class="btn btn-red btn-sm" style="width:100%;">نعم، متأكد</button>
+                <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="closeConfirmModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container no-print"></div>
+
+    <script>
+        /* ==========================================
+           1. MEGA LOGO INITIALIZATION & FALLBACKS
+           ========================================== */
+        const MEGA_INLINE_SVG = `
+            <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="MEGA">
+                <defs>
+                    <linearGradient id="megaOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#b45309"/>
+                        <stop offset="45%" stop-color="#ea8c2e"/>
+                        <stop offset="72%" stop-color="#f6c78e"/>
+                        <stop offset="100%" stop-color="#9a4208"/>
+                    </linearGradient>
+                    <linearGradient id="megaBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#0b69b5"/>
+                        <stop offset="42%" stop-color="#38a3e8"/>
+                        <stop offset="68%" stop-color="#8ed0f7"/>
+                        <stop offset="100%" stop-color="#074d8c"/>
+                    </linearGradient>
+                </defs>
+                <rect width="200" height="200" fill="#ffffff"/>
+                <path d="M 38 118 Q 58 122 76 92 L 99 117 L 82 42 L 38 118 Z" fill="url(#megaOrange)"/>
+                <path d="M 162 118 Q 142 122 124 92 L 101 117 L 118 42 L 162 118 Z" fill="url(#megaBlue)"/>
+                <text x="100" y="156" text-anchor="middle" fill="#2c3136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="38" letter-spacing="4">MEGA</text>
+            </svg>
+        `;
+
+        const WA_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.59 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.46-8.41zM12.04 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.92 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>`;
+
+        function handleHeaderLogoError(img) {
+            if (!img.dataset.triedPng) {
+                img.dataset.triedPng = '1';
+                img.src = 'logo.png';
+            } else {
+                const container = document.getElementById('header-logo-container');
+                if (container) container.innerHTML = MEGA_INLINE_SVG;
+            }
+        }
+
+        function roundRectPath(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function drawMegaLogoOnCanvas(ctx, x, y, size) {
+            const s = size / 512;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+
+            ctx.fillStyle = '#ffffff';
+            roundRectPath(ctx, 0, 0, 512, 512, 92);
+            ctx.fill();
+
+            const gradLeft = ctx.createLinearGradient(96, 120, 252, 305);
+            gradLeft.addColorStop(0, '#9c4308');
+            gradLeft.addColorStop(0.35, '#d97719');
+            gradLeft.addColorStop(0.62, '#f5c48c');
+            gradLeft.addColorStop(1, '#a64b0a');
+            ctx.beginPath();
+            ctx.moveTo(96, 302);
+            ctx.quadraticCurveTo(148, 312, 196, 236);
+            ctx.lineTo(254, 300);
+            ctx.lineTo(210, 108);
+            ctx.closePath();
+            ctx.fillStyle = gradLeft;
+            ctx.fill();
+
+            const gradRight = ctx.createLinearGradient(258, 120, 416, 305);
+            gradRight.addColorStop(0, '#095a9e');
+            gradRight.addColorStop(0.35, '#2b9be3');
+            gradRight.addColorStop(0.62, '#8ed2f7');
+            gradRight.addColorStop(1, '#064882');
+            ctx.beginPath();
+            ctx.moveTo(416, 302);
+            ctx.quadraticCurveTo(364, 312, 316, 236);
+            ctx.lineTo(258, 300);
+            ctx.lineTo(302, 108);
+            ctx.closePath();
+            ctx.fillStyle = gradRight;
+            ctx.fill();
+
+            ctx.fillStyle = '#2d3136';
+            ctx.direction = 'ltr';
+            ctx.font = '700 92px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('M E G A', 256, 392);
+            ctx.restore();
+        }
+
+        function generateMegaCanvasIconDataURL() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 512, 512);
+                drawMegaLogoOnCanvas(ctx, 0, 0, 512);
+                return canvas.toDataURL('image/png');
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function initAppIcons() {
+            const appleIcon = document.getElementById('apple-touch-icon');
+            const favIcon = document.getElementById('app-favicon');
+            function applyIcon(url) {
+                if (!url) return;
+                if (appleIcon) appleIcon.href = url;
+                if (favIcon) favIcon.href = url;
+            }
+            const imgJpg = new Image();
+            imgJpg.onload = () => applyIcon('logo.jpg');
+            imgJpg.onerror = () => {
+                const imgPng = new Image();
+                imgPng.onload = () => applyIcon('logo.png');
+                imgPng.onerror = () => {
+                    const generated = generateMegaCanvasIconDataURL();
+                    if (generated) applyIcon(generated);
+                };
+                imgPng.src = 'logo.png';
+            };
+            imgJpg.src = 'logo.jpg';
+        }
+        initAppIcons();
+
+        /* ==========================================
+           2. SAFE STORAGE & APPLICATION STATE
+           ========================================== */
+        const STORAGE_KEY = 'cafe_cards_offline_app_v2';
+        let memoryFallback = null;
+
+        const safeStorage = {
+            get(key) {
+                try { return window.localStorage.getItem(key); }
+                catch (e) { return memoryFallback; }
+            },
+            set(key, val) {
+                try { window.localStorage.setItem(key, val); }
+                catch (e) { memoryFallback = val; }
+            }
+        };
+
+        const DEFAULT_SETTINGS = {
+            brandName: 'MEGA',
+            invoiceFooter: 'شكراً لتعاملكم معنا 🙏',
+            autoOpenInvoice: true,
+            directRedirectWa: false,
+            waApp: 'auto'
+        };
+
+        let state = {
+            cafes: [],
+            recharges: [],
+            deliveries: [],
+            payments: [],
+            expenses: [],
+            settings: { ...DEFAULT_SETTINGS },
+            meta: { nextInv: 1001, nextRec: 2001 }
+        };
+
+        let confirmAction = null;
+        let currentInvoiceData = null;
+
+        /* ==========================================
+           3. UTILITIES
+           ========================================== */
+        function genId(prefix) {
+            return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        }
+
+        function todayStr() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function nowTimeStr() {
+            const d = new Date();
+            let h = d.getHours();
+            const m = String(d.getMinutes()).padStart(2, '0');
+            const ampm = h >= 12 ? 'م' : 'ص';
+            h = h % 12 || 12;
+            return `${h}:${m} ${ampm}`;
+        }
+
+        function daysAgoStr(days) {
+            const d = new Date();
+            d.setDate(d.getDate() - days);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function fmtMoney(n) {
+            const v = Number(n) || 0;
+            return v.toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' ج.م';
+        }
+
+        function fmtInvNum(n) {
+            const v = Math.round((Number(n) || 0) * 100) / 100;
+            return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+
+        function fmtInvMoney(n) {
+            return fmtInvNum(n) + ' ج.م';
+        }
+
+        function escHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function toLatinDigits(str) {
+            return String(str || '')
+                .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x0660)
+                .replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0);
+        }
+
+        function formatWhatsAppPhone(raw) {
+            let digits = toLatinDigits(raw).replace(/\D+/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('00')) digits = digits.slice(2);
+            if (digits.startsWith('01') && digits.length === 11) {
+                return '20' + digits.slice(1);
+            }
+            if (/^1[0125]\d{8}$/.test(digits)) {
+                return '20' + digits;
+            }
+            if (digits.startsWith('201') && digits.length === 12) {
+                return digits;
+            }
+            return digits;
+        }
+
+        function getCafe(id) {
+            return state.cafes.find(c => c.id === id) || null;
+        }
+
+        function getCafeDebt(cafeId) {
+            return state.deliveries
+                .filter(d => d.cafeId === cafeId)
+                .reduce((sum, d) => sum + (Number(d.remaining) || 0), 0);
+        }
+
+        function getDeliveryInvoiceNo(d) {
+            if (d && d.invoiceNo) return String(d.invoiceNo);
+            const raw = String((d && d.id) || '');
+            return raw ? raw.slice(-4).toUpperCase() : '0000';
+        }
+
+        function getPaymentReceiptNo(p) {
+            if (p && p.receiptNo) return String(p.receiptNo);
+            const raw = String((p && p.id) || '');
+            return raw ? raw.slice(-4).toUpperCase() : '0000';
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'toast ' + type;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 2600);
+        }
+
+        function openConfirm(title, message, onYes) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmAction = onYes;
+            document.getElementById('confirm-modal').classList.add('open');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.remove('open');
+            confirmAction = null;
+        }
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (typeof confirmAction === 'function') confirmAction();
+            closeConfirmModal();
+        });
+
+        function hasAndroidBridge() {
+            return typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
+        }
+
+        function copyTextSafe(text) {
+            if (hasAndroidBridge() && typeof window.AndroidBridge.copyText === 'function') {
+                try {
+                    if (window.AndroidBridge.copyText(text)) return true;
+                } catch (e) {}
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+                return true;
+            }
+            return fallbackCopy(text);
+        }
+
+        function fallbackCopy(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function saveFileCompatible(content, fileName, mimeType, isBase64) {
+            if (hasAndroidBridge() && typeof window.AndroidBridge.saveFile === 'function') {
+                try {
+                    let b64 = content;
+                    if (!isBase64) {
+                        b64 = btoa(unescape(encodeURIComponent(content)));
+                    }
+                    const ok = window.AndroidBridge.saveFile(b64, fileName, mimeType);
+                    if (ok) return true;
+                } catch (e) {}
+            }
+            try {
+                let blob;
+                if (isBase64) {
+                    const byteChars = atob(content);
+                    const byteNumbers = new Array(byteChars.length);
+                    for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+                    blob = new Blob([new Uint8Array(byteNumbers)], { type: mimeType });
+                } else {
+                    blob = new Blob([content], { type: mimeType + ';charset=utf-8;' });
+                }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function triggerPrint() {
+            if (hasAndroidBridge() && typeof window.AndroidBridge.printPage === 'function') {
+                try { window.AndroidBridge.printPage(); return; } catch (e) {}
+            }
+            window.print();
+        }
+
+        window.handleAndroidBack = function() {
+            const invoiceModal = document.getElementById('invoice-modal');
+            if (invoiceModal && invoiceModal.classList.contains('open')) {
+                closeInvoiceModal();
+                return true;
+            }
+            const confirmModal = document.getElementById('confirm-modal');
+            if (confirmModal && confirmModal.classList.contains('open')) {
+                closeConfirmModal();
+                return true;
+            }
+            const dataModal = document.getElementById('data-modal');
+            if (dataModal && dataModal.classList.contains('open')) {
+                closeDataModal();
+                return true;
+            }
+            return false;
+        };
+
+        /* ==========================================
+           4. SETTINGS & DATA MODAL
+           ========================================== */
+        function openDataModal() {
+            const s = state.settings || DEFAULT_SETTINGS;
+            document.getElementById('setting-brand-name').value = s.brandName || 'MEGA';
+            document.getElementById('setting-invoice-footer').value = s.invoiceFooter || 'شكراً لتعاملكم معنا 🙏';
+            document.getElementById('setting-wa-app').value = s.waApp || 'auto';
+            document.getElementById('setting-auto-open').checked = s.autoOpenInvoice !== false;
+            document.getElementById('setting-direct-wa').checked = !!s.directRedirectWa;
+            document.getElementById('data-modal').classList.add('open');
+        }
+
+        function closeDataModal() {
+            document.getElementById('data-modal').classList.remove('open');
+        }
+
+        function saveAppSettings() {
+            const brandName = (document.getElementById('setting-brand-name').value || '').trim() || 'MEGA';
+            const invoiceFooter = (document.getElementById('setting-invoice-footer').value || '').trim() || 'شكراً لتعاملكم معنا 🙏';
+            const waApp = document.getElementById('setting-wa-app').value || 'auto';
+            const autoOpenInvoice = document.getElementById('setting-auto-open').checked;
+            const directRedirectWa = document.getElementById('setting-direct-wa').checked;
+
+            state.settings = { brandName, invoiceFooter, waApp, autoOpenInvoice, directRedirectWa };
+            saveState();
+            syncAutoOpenCheckboxes();
+            document.getElementById('print-brand-heading').textContent = `تقرير إدارة الكافيهات - ${brandName}`;
+            closeDataModal();
+            showToast('تم حفظ إعدادات الفاتورة والواتساب');
+        }
+
+        function syncAutoOpenCheckboxes() {
+            const autoOpen = !state.settings || state.settings.autoOpenInvoice !== false;
+            const delCb = document.getElementById('delivery-send-wa');
+            const payCb = document.getElementById('payment-send-wa');
+            if (delCb) delCb.checked = autoOpen;
+            if (payCb) payCb.checked = autoOpen;
+        }
+
+        /* ==========================================
+           5. PERSISTENCE & DEMO DATA
+           ========================================== */
+        function saveState() {
+            safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function buildDemoData() {
+            const c1 = 'cafe_1', c2 = 'cafe_2', c3 = 'cafe_3';
+            const d1 = 'del_1', d2 = 'del_2', d3 = 'del_3';
+            return {
+                cafes: [
+                    { id: c1, name: 'كافيه القصر', phone: '01012345678', packageName: 'باقة سوبر 250 جيجا', cardValue: 1000 },
+                    { id: c2, name: 'كافيه النخيل', phone: '01198765432', packageName: 'باقة ميجا 400 جيجا', cardValue: 1500 },
+                    { id: c3, name: 'كافيه الفيروز', phone: '01234567890', packageName: 'باقة بلس 150 جيجا', cardValue: 750 }
+                ],
+                recharges: [
+                    { id: 'rec_1', cafeId: c1, amount: 400, date: daysAgoStr(4), notes: 'تجديد الباقة الشهرية' },
+                    { id: 'rec_2', cafeId: c2, amount: 600, date: daysAgoStr(2), notes: 'شحن باقة أساسية' },
+                    { id: 'rec_3', cafeId: c3, amount: 280, date: todayStr(), notes: 'تجديد شهري' }
+                ],
+                deliveries: [
+                    { id: d1, invoiceNo: 1001, cafeId: c1, value: 1000, paymentType: 'آجل', deliveryExpense: 25, paidAtDelivery: 300, totalPaid: 600, remaining: 400, date: daysAgoStr(4), notes: 'دفعة بداية الأسبوع' },
+                    { id: d2, invoiceNo: 1002, cafeId: c2, value: 1500, paymentType: 'فودافون كاش', deliveryExpense: 30, paidAtDelivery: 1500, totalPaid: 1500, remaining: 0, date: daysAgoStr(2), notes: 'تحويل فودافون كاش' },
+                    { id: d3, invoiceNo: 1003, cafeId: c1, value: 1000, paymentType: 'آجل', deliveryExpense: 20, paidAtDelivery: 0, totalPaid: 0, remaining: 1000, date: todayStr(), notes: 'دفعة إضافية' }
+                ],
+                payments: [
+                    { id: 'pay_1', receiptNo: 2001, cafeId: c1, deliveryId: d1, amount: 300, method: 'نقدي', date: daysAgoStr(1), batchRemainingBefore: 700, batchRemainingAfter: 400 }
+                ],
+                expenses: [
+                    { id: 'exp_1', cafeId: c1, description: 'صيانة وتحديث راوتر الميكروتيك', amount: 100, date: daysAgoStr(3) },
+                    { id: 'exp_2', cafeId: 'general', description: 'طباعة ورق كروت واي فاي', amount: 150, date: todayStr() }
+                ],
+                settings: { ...DEFAULT_SETTINGS },
+                meta: { nextInv: 1004, nextRec: 2002 }
+            };
+        }
+
+        function normalizeState(parsed) {
+            return {
+                cafes: Array.isArray(parsed.cafes) ? parsed.cafes : [],
+                recharges: Array.isArray(parsed.recharges) ? parsed.recharges : [],
+                deliveries: Array.isArray(parsed.deliveries) ? parsed.deliveries : [],
+                payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+                expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+                meta: {
+                    nextInv: (parsed.meta && Number(parsed.meta.nextInv)) || 1001,
+                    nextRec: (parsed.meta && Number(parsed.meta.nextRec)) || 2001
+                }
+            };
+        }
+
+        function loadState() {
+            const raw = safeStorage.get(STORAGE_KEY);
+            if (raw) {
+                try {
+                    state = normalizeState(JSON.parse(raw));
+                    return;
+                } catch (e) {}
+            }
+            state = buildDemoData();
+            saveState();
+        }
+
+        function requestLoadDemoData() {
+            closeDataModal();
+            openConfirm('تحميل بيانات تجريبية', 'سيتم استبدال البيانات الحالية ببيانات تجريبية جاهزة. هل تريد المتابعة؟', () => {
+                state = buildDemoData();
+                saveState();
+                refreshAll();
+                showToast('تم تحميل البيانات التجريبية بنجاح');
+            });
+        }
+
+        function requestClearAllData() {
+            closeDataModal();
+            openConfirm('مسح جميع البيانات', 'سيتم حذف جميع الكافيهات والعمليات والتقارير نهائياً. هل أنت متأكد؟', () => {
+                state = {
+                    cafes: [], recharges: [], deliveries: [], payments: [], expenses: [],
+                    settings: { ...state.settings },
+                    meta: { nextInv: 1001, nextRec: 2001 }
+                };
+                saveState();
+                refreshAll();
+                showToast('تم مسح جميع البيانات', 'info');
+            });
+        }
+
+        function exportBackupJSON() {
+            const fileName = `نسخة_احتياطية_الكافيهات_${todayStr()}.json`;
+            const ok = saveFileCompatible(JSON.stringify(state, null, 2), fileName, 'application/json', false);
+            closeDataModal();
+            showToast(ok ? 'تم تصدير النسخة الاحتياطية بنجاح' : 'تعذر حفظ الملف', ok ? 'success' : 'error');
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (!parsed || !Array.isArray(parsed.cafes)) throw new Error('Invalid');
+                    state = normalizeState(parsed);
+                    saveState();
+                    refreshAll();
+                    closeDataModal();
+                    showToast('تم استعادة النسخة الاحتياطية بنجاح');
+                } catch (err) {
+                    showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        /* ==========================================
+           6. WHATSAPP INVOICE TEMPLATES & VISUAL CARD
+           ========================================== */
+        function buildDeliveryInvoiceData(d) {
+            const c = getCafe(d.cafeId);
+            const brand = (state.settings && state.settings.brandName) || 'MEGA';
+            const footer = (state.settings && state.settings.invoiceFooter) || 'شكراً لتعاملكم معنا 🙏';
+            const invNo = getDeliveryInvoiceNo(d);
+            const val = Number(d.value) || 0;
+            const paid = Number(d.paidAtDelivery) || 0;
+            const remAtDelivery = Math.max(0, val - paid);
+            const currentRem = Number(d.remaining) || 0;
+            const totalDebt = c ? getCafeDebt(c.id) : currentRem;
+            const timeTxt = d.time ? ` - ${d.time}` : '';
+
+            let statusType, statusLabel, stampText, headerTitle;
+            if (remAtDelivery <= 0) {
+                statusType = 'full';
+                statusLabel = '✅ مدفوع بالكامل';
+                stampText = 'مدفوع بالكامل';
+                headerTitle = 'فاتورة استلام كروت';
+            } else if (paid > 0) {
+                statusType = 'partial';
+                statusLabel = '⏳ دفع جزئي';
+                stampText = 'دفع جزئي';
+                headerTitle = 'فاتورة استلام كروت (دفع جزئي)';
+            } else {
+                statusType = 'unpaid';
+                statusLabel = '⏳ آجل بالكامل';
+                stampText = 'آجل بالكامل';
+                headerTitle = 'فاتورة استلام كروت (آجل)';
+            }
+
+            const notesLine = d.notes ? `\n*تفاصيل / ملاحظات:* ${d.notes}` : '';
+            const extraPaidLater = (Number(d.totalPaid) || 0) - paid;
+            const currentStatusLine = extraPaidLater > 0
+                ? `\n*إجمالي المسدد حتى الآن:* ${fmtInvMoney(d.totalPaid)}\n*المتبقي حالياً من الدفعة:* ${fmtInvMoney(currentRem)}`
+                : '';
+
+            let msg = '';
+            if (remAtDelivery <= 0) {
+                msg =
+`🧾 *فاتورة استلام دفعة كروت — ${brand}*
+━━━━━━━━━━━━━━━
+*الكافيه:* ${c ? c.name : 'عميل'}
+*رقم الفاتورة:* #${invNo}
+*التاريخ:* ${d.date}${timeTxt}
+*طريقة السداد:* ${d.paymentType}
+━━━━━━━━━━━━━━━
+*قيمة دفعة الكروت:* ${fmtInvMoney(val)}
+*المدفوع:* ${fmtInvMoney(paid)}
+*المتبقي من هذه الدفعة:* 0 ج.م
+*الحالة:* ${statusLabel}${notesLine}
+━━━━━━━━━━━━━━━
+*إجمالي المديونية الحالية:* ${fmtInvMoney(totalDebt)}
+${footer}`;
+            } else {
+                msg =
+`🧾 *فاتورة استلام دفعة كروت — ${brand}*
+━━━━━━━━━━━━━━━
+*الكافيه:* ${c ? c.name : 'عميل'}
+*رقم الفاتورة:* #${invNo}
+*التاريخ:* ${d.date}${timeTxt}
+*طريقة السداد:* ${d.paymentType}
+━━━━━━━━━━━━━━━
+*قيمة دفعة الكروت:* ${fmtInvMoney(val)}
+*المدفوع عند الاستلام:* ${fmtInvMoney(paid)}
+*المتبقي من هذه الدفعة:* ${fmtInvMoney(remAtDelivery)}
+*الحالة:* ${statusLabel}${currentStatusLine}${notesLine}
+━━━━━━━━━━━━━━━
+*إجمالي المديونية الحالية:* ${fmtInvMoney(totalDebt)}
+${footer}`;
+            }
+
+            const rows = [
+                { label: 'التاريخ', value: `${d.date}${timeTxt}` },
+                { label: 'طريقة السداد', value: d.paymentType },
+                { label: 'قيمة دفعة الكروت', value: fmtInvMoney(val), cls: 'highlight' },
+                { label: 'المدفوع عند الاستلام', value: fmtInvMoney(paid), cls: paid > 0 ? 'paid-hl' : '' },
+                { label: 'المتبقي من الدفعة', value: fmtInvMoney(remAtDelivery), cls: remAtDelivery > 0 ? 'rem-hl' : 'paid-hl' }
+            ];
+            if (extraPaidLater > 0) {
+                rows.push({ label: 'إجمالي المسدد حتى الآن', value: fmtInvMoney(d.totalPaid) });
+                rows.push({ label: 'المتبقي الحالي للدفعة', value: fmtInvMoney(currentRem), cls: currentRem > 0 ? 'rem-hl' : 'paid-hl' });
+            }
+
+            return {
+                kind: 'delivery',
+                brand,
+                headerTitle,
+                docLabel: 'رقم الفاتورة',
+                docNo: `#${invNo}`,
+                cafeName: c ? c.name : 'كافيه محذوف',
+                cafePhone: c ? c.phone : '',
+                waPhone: formatWhatsAppPhone(c ? c.phone : ''),
+                statusType,
+                stampText,
+                rows,
+                notes: d.notes || '',
+                totalDebtLabel: totalDebt <= 0 ? 'إجمالي الرصيد المتبقي:' : 'إجمالي المديونية الحالية:',
+                totalDebtValue: fmtInvMoney(totalDebt),
+                totalDebtZero: totalDebt <= 0,
+                footer,
+                message: msg,
+                fileBase: `فاتورة_${(c ? c.name : 'كافيه').replace(/\s+/g, '_')}_${invNo}`
+            };
+        }
+
+        function computePaymentHistoricalSnapshot(p) {
+            const batch = state.deliveries.find(d => d.id === p.deliveryId);
+            if (!batch) {
+                return {
+                    batchInvoiceNo: '—',
+                    batchDate: '—',
+                    batchValue: p.amount,
+                    remBefore: p.batchRemainingBefore != null ? Number(p.batchRemainingBefore) : Number(p.amount),
+                    remAfter: p.batchRemainingAfter != null ? Number(p.batchRemainingAfter) : 0
+                };
+            }
+            if (p.batchRemainingBefore != null && p.batchRemainingAfter != null) {
+                return {
+                    batchInvoiceNo: p.batchInvoiceNo || getDeliveryInvoiceNo(batch),
+                    batchDate: p.batchDate || batch.date,
+                    batchValue: p.batchValue != null ? Number(p.batchValue) : Number(batch.value),
+                    remBefore: Number(p.batchRemainingBefore),
+                    remAfter: Number(p.batchRemainingAfter)
+                };
+            }
+            const batchPayments = state.payments
+                .filter(x => x.deliveryId === p.deliveryId)
+                .slice()
+                .reverse();
+            let runningRem = Math.max(0, (Number(batch.value) || 0) - (Number(batch.paidAtDelivery) || 0));
+            for (const x of batchPayments) {
+                const before = runningRem;
+                const after = Math.max(0, before - (Number(x.amount) || 0));
+                if (x.id === p.id) {
+                    return {
+                        batchInvoiceNo: getDeliveryInvoiceNo(batch),
+                        batchDate: batch.date,
+                        batchValue: Number(batch.value) || 0,
+                        remBefore: before,
+                        remAfter: after
+                    };
+                }
+                runningRem = after;
+            }
+            return {
+                batchInvoiceNo: getDeliveryInvoiceNo(batch),
+                batchDate: batch.date,
+                batchValue: Number(batch.value) || 0,
+                remBefore: (Number(batch.remaining) || 0) + (Number(p.amount) || 0),
+                remAfter: Number(batch.remaining) || 0
+            };
+        }
+
+        function buildPaymentReceiptData(p) {
+            const c = getCafe(p.cafeId);
+            const brand = (state.settings && state.settings.brandName) || 'MEGA';
+            const footer = (state.settings && state.settings.invoiceFooter) || 'شكراً لتعاملكم معنا 🙏';
+            const recNo = getPaymentReceiptNo(p);
+            const snap = computePaymentHistoricalSnapshot(p);
+            const currentTotalDebt = c ? getCafeDebt(c.id) : snap.remAfter;
+            const totalDebtShown = p.totalDebtAfter != null ? Number(p.totalDebtAfter) : currentTotalDebt;
+            const timeTxt = p.time ? ` - ${p.time}` : '';
+            const amount = Number(p.amount) || 0;
+
+            let statusType, statusLabel, stampText, headerTitle;
+            if (snap.remAfter <= 0 && totalDebtShown <= 0) {
+                statusType = 'full';
+                statusLabel = '✅ تم تصفية كامل الحساب';
+                stampText = 'تصفية الحساب';
+                headerTitle = 'إيصال تصفية حساب بالكامل';
+            } else if (snap.remAfter <= 0) {
+                statusType = 'full';
+                statusLabel = '✅ تم سداد كامل هذه الدفعة';
+                stampText = 'تم سداد الدفعة';
+                headerTitle = 'إيصال سداد كامل الدفعة';
+            } else {
+                statusType = 'partial';
+                statusLabel = '⏳ سداد جزئي (متبقي رصيد)';
+                stampText = 'سداد جزئي';
+                headerTitle = 'إيصال سداد (تحت الحساب)';
+            }
+
+            const msg =
+`${snap.remAfter <= 0 ? '✅' : '💰'} *${headerTitle} — ${brand}*
+━━━━━━━━━━━━━━━
+*الكافيه:* ${c ? c.name : 'عميل'}
+*رقم الإيصال:* #${recNo}
+*التاريخ:* ${p.date}${timeTxt}
+*عن دفعة الكروت:* #${snap.batchInvoiceNo} (${snap.batchDate})
+*طريقة السداد:* ${p.method}
+━━━━━━━━━━━━━━━
+*قيمة الدفعة الأصلية:* ${fmtInvMoney(snap.batchValue)}
+*المتبقي قبل السداد:* ${fmtInvMoney(snap.remBefore)}
+*المبلغ المستلم الآن:* ${fmtInvMoney(amount)}
+*المتبقي من الدفعة بعد السداد:* ${fmtInvMoney(snap.remAfter)}
+*الحالة:* ${statusLabel}
+━━━━━━━━━━━━━━━
+*إجمالي المديونية المتبقية:* ${fmtInvMoney(totalDebtShown)}
+${footer}`;
+
+            const rows = [
+                { label: 'التاريخ', value: `${p.date}${timeTxt}` },
+                { label: 'عن دفعة كروت', value: `#${snap.batchInvoiceNo} (${snap.batchDate})` },
+                { label: 'طريقة السداد', value: p.method },
+                { label: 'قيمة الدفعة الأصلية', value: fmtInvMoney(snap.batchValue) },
+                { label: 'المتبقي قبل السداد', value: fmtInvMoney(snap.remBefore) },
+                { label: 'المبلغ المستلم الآن', value: fmtInvMoney(amount), cls: 'paid-hl' },
+                { label: 'المتبقي بعد السداد', value: fmtInvMoney(snap.remAfter), cls: snap.remAfter > 0 ? 'rem-hl' : 'paid-hl' }
+            ];
+
+            return {
+                kind: 'payment',
+                brand,
+                headerTitle,
+                docLabel: 'رقم الإيصال',
+                docNo: `#${recNo}`,
+                cafeName: c ? c.name : 'كافيه محذوف',
+                cafePhone: c ? c.phone : '',
+                waPhone: formatWhatsAppPhone(c ? c.phone : ''),
+                statusType,
+                stampText,
+                rows,
+                notes: '',
+                totalDebtLabel: totalDebtShown <= 0 ? 'تم سداد كامل حساب الكافيه:' : 'إجمالي المديونية المتبقية:',
+                totalDebtValue: fmtInvMoney(totalDebtShown),
+                totalDebtZero: totalDebtShown <= 0,
+                footer,
+                message: msg,
+                fileBase: `ايصال_سداد_${(c ? c.name : 'كافيه').replace(/\s+/g, '_')}_${recNo}`
+            };
+        }
+
+        function buildCafeStatementData(cafeId) {
+            const c = getCafe(cafeId);
+            if (!c) return null;
+            const brand = (state.settings && state.settings.brandName) || 'MEGA';
+            const footer = (state.settings && state.settings.invoiceFooter) || 'شكراً لتعاملكم معنا 🙏';
+            const unpaid = state.deliveries.filter(d => d.cafeId === cafeId && Number(d.remaining) > 0);
+            const totalDebt = unpaid.reduce((s, d) => s + (Number(d.remaining) || 0), 0);
+            const date = todayStr();
+
+            let lines = unpaid.map(d =>
+                `• دفعة #${getDeliveryInvoiceNo(d)} (${d.date}): متبقي *${fmtInvMoney(d.remaining)}* من ${fmtInvMoney(d.value)}`
+            ).join('\n');
+            if (!lines) lines = 'لا توجد دفعات متبقي عليها مبالغ حالياً ✅';
+
+            const msg =
+`📋 *كشف حساب الرصيد المتبقي — ${brand}*
+━━━━━━━━━━━━━━━
+*الكافيه:* ${c.name}
+*التاريخ:* ${date}
+━━━━━━━━━━━━━━━
+${lines}
+━━━━━━━━━━━━━━━
+*إجمالي المتبقي المطلوب:* ${fmtInvMoney(totalDebt)}
+${footer}`;
+
+            const rows = [
+                { label: 'التاريخ', value: date },
+                { label: 'عدد الدفعات المفتوحة', value: String(unpaid.length) }
+            ];
+            unpaid.slice(0, 6).forEach(d => {
+                rows.push({
+                    label: `دفعة #${getDeliveryInvoiceNo(d)} (${d.date})`,
+                    value: fmtInvMoney(d.remaining),
+                    cls: 'rem-hl'
+                });
+            });
+            if (unpaid.length > 6) {
+                rows.push({ label: 'دفعات أخرى متبقية', value: `${unpaid.length - 6} دفعة` });
+            }
+
+            return {
+                kind: 'statement',
+                brand,
+                headerTitle: 'كشف حساب العميل',
+                docLabel: 'التاريخ',
+                docNo: date,
+                cafeName: c.name,
+                cafePhone: c.phone,
+                waPhone: formatWhatsAppPhone(c.phone),
+                statusType: totalDebt <= 0 ? 'full' : 'stmt',
+                stampText: totalDebt <= 0 ? 'خالص' : 'كشف حساب',
+                rows,
+                notes: '',
+                totalDebtLabel: totalDebt <= 0 ? 'الرصيد المتبقي:' : 'إجمالي المطلوب سداده:',
+                totalDebtValue: fmtInvMoney(totalDebt),
+                totalDebtZero: totalDebt <= 0,
+                footer,
+                message: msg,
+                fileBase: `كشف_حساب_${c.name.replace(/\s+/g, '_')}_${date}`
+            };
+        }
+
+        function renderInvoicePreviewHtml(inv) {
+            const rowsHtml = inv.rows.map(r => `
+                <div class="inv-row ${r.cls || ''}">
+                    <span class="inv-row-lbl">${escHtml(r.label)}</span>
+                    <span class="inv-row-val">${escHtml(r.value)}</span>
+                </div>
+            `).join('');
+
+            const notesHtml = inv.notes
+                ? `<div class="inv-meta-note"><strong>ملاحظات:</strong> ${escHtml(inv.notes)}</div>`
+                : '';
+
+            return `
+                <div class="inv-header">
+                    <div class="inv-brand">
+                        <div class="inv-logo">${MEGA_INLINE_SVG}</div>
+                        <div>
+                            <div class="inv-title">${escHtml(inv.headerTitle)}</div>
+                            <div class="inv-sub">${escHtml(inv.brand)} • إدارة الكافيهات</div>
+                        </div>
+                    </div>
+                    <div class="inv-num-box">
+                        <span class="inv-num-lbl">${escHtml(inv.docLabel)}</span>
+                        <span class="inv-num-val">${escHtml(inv.docNo)}</span>
+                    </div>
+                </div>
+                <div class="inv-body">
+                    <div class="inv-stamp-row">
+                        <div>
+                            <div class="inv-cafe-name">${escHtml(inv.cafeName)}</div>
+                            <div class="inv-cafe-phone">${escHtml(inv.cafePhone || 'بدون رقم')}</div>
+                        </div>
+                        <span class="inv-stamp ${inv.statusType}">${escHtml(inv.stampText)}</span>
+                    </div>
+                    <div class="inv-rows">${rowsHtml}</div>
+                    ${notesHtml}
+                    <div class="inv-debt-banner ${inv.totalDebtZero ? 'zero' : 'has-debt'}">
+                        <span>${escHtml(inv.totalDebtLabel)}</span>
+                        <span style="font-size:14px;">${escHtml(inv.totalDebtValue)}</span>
+                    </div>
+                </div>
+                <div class="inv-footer">${escHtml(inv.footer)}</div>
+            `;
+        }
+
+        function openInvoiceModal(inv, autoRedirectCheck) {
+            if (!inv) return;
+            currentInvoiceData = inv;
+
+            if (autoRedirectCheck && state.settings && state.settings.directRedirectWa && inv.waPhone.length >= 10) {
+                launchWhatsAppChat(inv.waPhone, inv.message);
+                return;
+            }
+
+            document.getElementById('invoice-modal-title').textContent = inv.headerTitle;
+            document.getElementById('invoice-card-html').innerHTML = renderInvoicePreviewHtml(inv);
+            document.getElementById('invoice-message-text').value = inv.message;
+
+            const warnEl = document.getElementById('invoice-phone-warn');
+            if (!inv.waPhone || inv.waPhone.length < 10) {
+                warnEl.textContent = `تنبيه: رقم تليفون العميل ("${inv.cafePhone || 'فارغ'}") غير مكتمل لواتساب. يمكنك تعديل الرقم من شاشة الكافيهات أو نسخ الرسالة.`;
+                warnEl.classList.remove('hidden');
+            } else {
+                warnEl.classList.add('hidden');
+            }
+
+            switchInvoiceTab('card');
+            document.getElementById('invoice-modal').classList.add('open');
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoice-modal').classList.remove('open');
+        }
+
+        function switchInvoiceTab(tab) {
+            document.querySelectorAll('#invoice-modal-tabs .seg-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            document.getElementById('invoice-preview-pane').classList.toggle('hidden', tab !== 'card');
+            document.getElementById('invoice-text-pane').classList.toggle('hidden', tab !== 'text');
+        }
+
+        function openDeliveryInvoice(deliveryId, autoCheck) {
+            const d = state.deliveries.find(x => x.id === deliveryId);
+            if (!d) return;
+            openInvoiceModal(buildDeliveryInvoiceData(d), autoCheck);
+        }
+
+        function openPaymentReceipt(paymentId, autoCheck) {
+            const p = state.payments.find(x => x.id === paymentId);
+            if (!p) return;
+            openInvoiceModal(buildPaymentReceiptData(p), autoCheck);
+        }
+
+        function openCafeStatement(cafeId) {
+            const data = buildCafeStatementData(cafeId);
+            if (data) openInvoiceModal(data, false);
+        }
+
+        function openCafeDirectChat(cafeId) {
+            const c = getCafe(cafeId);
+            if (!c) return;
+            const phone = formatWhatsAppPhone(c.phone);
+            if (!phone || phone.length < 10) {
+                showToast('رقم تليفون الكافيه غير صالح لواتساب', 'error');
+                return;
+            }
+            const brand = (state.settings && state.settings.brandName) || 'MEGA';
+            launchWhatsAppChat(phone, `أهلاً بك ${c.name} — ${brand}`);
+        }
+
+        function launchWhatsAppChat(phone, text) {
+            const waApp = (state.settings && state.settings.waApp) || 'auto';
+            if (hasAndroidBridge() && typeof window.AndroidBridge.openWhatsApp === 'function') {
+                try {
+                    const ok = window.AndroidBridge.openWhatsApp(phone || '', text || '', waApp);
+                    if (ok) return;
+                } catch (e) {}
+            }
+            const encoded = encodeURIComponent(text || '');
+            const url = (phone && phone.length >= 10)
+                ? `https://wa.me/${phone}?text=${encoded}`
+                : `https://wa.me/?text=${encoded}`;
+            const win = window.open(url, '_blank');
+            if (!win) {
+                window.location.href = url;
+            }
+        }
+
+        function sendInvoiceWhatsAppText() {
+            if (!currentInvoiceData) return;
+            const msg = document.getElementById('invoice-message-text').value || currentInvoiceData.message;
+            launchWhatsAppChat(currentInvoiceData.waPhone, msg);
+        }
+
+        function copyInvoiceMessage() {
+            const msg = document.getElementById('invoice-message-text').value || (currentInvoiceData ? currentInvoiceData.message : '');
+            if (!msg) return;
+            copyTextSafe(msg);
+            showToast('تم نسخ نص الفاتورة بنجاح');
+        }
+
+        function printInvoiceModal() {
+            document.body.classList.add('printing-invoice');
+            const cleanup = () => document.body.classList.remove('printing-invoice');
+            if (hasAndroidBridge() && typeof window.AndroidBridge.printPage === 'function') {
+                try { window.AndroidBridge.printPage(); } catch (e) {}
+                setTimeout(cleanup, 1200);
+                return;
+            }
+            window.print();
+            setTimeout(cleanup, 800);
+        }
+
+        function generateInvoiceCanvas(inv) {
+            const W = 840;
+            const pad = 34;
+            const innerW = W - pad * 2;
+            const headerH = 148;
+            const stampRowH = 92;
+            const rowH = 62;
+            const rowsTotalH = inv.rows.length * (rowH + 10);
+            const notesH = inv.notes ? 78 : 0;
+            const debtBannerH = 74;
+            const footerH = 72;
+            const H = pad + headerH + 24 + stampRowH + 18 + rowsTotalH + notesH + 16 + debtBannerH + 24 + footerH + pad;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+            const fontBase = '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif';
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetY = 8;
+            ctx.fillStyle = '#ffffff';
+            roundRectPath(ctx, pad, pad, innerW, H - pad * 2, 26);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            roundRectPath(ctx, pad, pad, innerW, H - pad * 2, 26);
+            ctx.clip();
+
+            const hGrad = ctx.createLinearGradient(pad, pad, W - pad, pad + headerH);
+            hGrad.addColorStop(0, '#0a3b6e');
+            hGrad.addColorStop(0.65, '#0b69b5');
+            hGrad.addColorStop(1, '#1682d6');
+            ctx.fillStyle = hGrad;
+            ctx.fillRect(pad, pad, innerW, headerH);
+
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(pad, pad + headerH - 8, innerW, 8);
+
+            drawMegaLogoOnCanvas(ctx, W - pad - 28 - 94, pad + 24, 94);
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `800 30px ${fontBase}`;
+            ctx.fillText(inv.headerTitle, W - pad - 140, pad + 56);
+            ctx.fillStyle = '#dbeafe';
+            ctx.font = `600 20px ${fontBase}`;
+            ctx.fillText(`${inv.brand}  •  إدارة الكافيهات`, W - pad - 140, pad + 98);
+
+            const pillW = 165, pillH = 74;
+            const pillX = pad + 26, pillY = pad + 34;
+            ctx.fillStyle = 'rgba(255,255,255,0.16)';
+            ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+            ctx.lineWidth = 2;
+            roundRectPath(ctx, pillX, pillY, pillW, pillH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#dbeafe';
+            ctx.font = `600 17px ${fontBase}`;
+            ctx.fillText(inv.docLabel, pillX + pillW / 2, pillY + 23);
+            ctx.direction = 'ltr';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `800 24px ${fontBase}`;
+            ctx.fillText(inv.docNo, pillX + pillW / 2, pillY + 51);
+
+            let y = pad + headerH + 24;
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `800 28px ${fontBase}`;
+            ctx.fillText(inv.cafeName, W - pad - 30, y + 28);
+            ctx.fillStyle = '#64748b';
+            ctx.font = `700 20px ${fontBase}`;
+            ctx.fillText(inv.cafePhone || 'بدون رقم', W - pad - 30, y + 62);
+
+            const stampStyles = {
+                full: { bg: '#ecfdf5', border: '#34d399', text: '#047857' },
+                partial: { bg: '#fffbeb', border: '#fbbf24', text: '#b45309' },
+                unpaid: { bg: '#fef2f2', border: '#f87171', text: '#b91c1c' },
+                stmt: { bg: '#eff6ff', border: '#60a5fa', text: '#0b69b5' }
+            };
+            const st = stampStyles[inv.statusType] || stampStyles.stmt;
+            ctx.font = `800 22px ${fontBase}`;
+            const stTextW = ctx.measureText(inv.stampText).width;
+            const sbW = Math.max(150, stTextW + 44), sbH = 52;
+            const sbX = pad + 30, sbY = y + 18;
+            ctx.fillStyle = st.bg;
+            ctx.strokeStyle = st.border;
+            ctx.lineWidth = 3;
+            roundRectPath(ctx, sbX, sbY, sbW, sbH, 16);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = st.text;
+            ctx.textAlign = 'center';
+            ctx.direction = 'rtl';
+            ctx.fillText(inv.stampText, sbX + sbW / 2, sbY + sbH / 2 + 1);
+
+            y += stampRowH;
+
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 7]);
+            ctx.beginPath();
+            ctx.moveTo(pad + 28, y);
+            ctx.lineTo(W - pad - 28, y);
+            ctx.stroke();
+            ctx.restore();
+
+            y += 18;
+
+            const rowStyles = {
+                'highlight': { bg: '#eff6ff', border: '#bfdbfe', lbl: '#1e3a8a', val: '#0b69b5' },
+                'paid-hl': { bg: '#ecfdf5', border: '#a7f3d0', lbl: '#065f46', val: '#047857' },
+                'rem-hl': { bg: '#fef2f2', border: '#fecaca', lbl: '#991b1b', val: '#dc2626' },
+                'default': { bg: '#f8fafc', border: '#e2e8f0', lbl: '#475569', val: '#0f172a' }
+            };
+
+            inv.rows.forEach(r => {
+                const rs = rowStyles[r.cls] || rowStyles['default'];
+                ctx.fillStyle = rs.bg;
+                ctx.strokeStyle = rs.border;
+                ctx.lineWidth = 1.5;
+                roundRectPath(ctx, pad + 28, y, innerW - 56, rowH, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.direction = 'rtl';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = rs.lbl;
+                ctx.font = `700 22px ${fontBase}`;
+                ctx.fillText(r.label, W - pad - 50, y + rowH / 2 + 1);
+
+                ctx.direction = 'rtl';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = rs.val;
+                ctx.font = `800 23px ${fontBase}`;
+                ctx.fillText(r.value, pad + 50, y + rowH / 2 + 1);
+
+                y += rowH + 10;
+            });
+
+            if (inv.notes) {
+                y += 4;
+                ctx.fillStyle = '#f8fafc';
+                roundRectPath(ctx, pad + 28, y, innerW - 56, 62, 12);
+                ctx.fill();
+                ctx.fillStyle = '#0b69b5';
+                ctx.fillRect(W - pad - 34, y, 6, 62);
+                ctx.direction = 'rtl';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#334155';
+                ctx.font = `700 20px ${fontBase}`;
+                ctx.fillText(`ملاحظات: ${inv.notes}`, W - pad - 52, y + 32);
+                y += 74;
+            }
+
+            y += 16;
+
+            const dbBg = inv.totalDebtZero ? '#ecfdf5' : '#fffbeb';
+            const dbBorder = inv.totalDebtZero ? '#a7f3d0' : '#fde68a';
+            const dbColor = inv.totalDebtZero ? '#047857' : '#92400e';
+            ctx.fillStyle = dbBg;
+            ctx.strokeStyle = dbBorder;
+            ctx.lineWidth = 2;
+            roundRectPath(ctx, pad + 28, y, innerW - 56, debtBannerH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = dbColor;
+            ctx.font = `800 23px ${fontBase}`;
+            ctx.fillText(inv.totalDebtLabel, W - pad - 52, y + debtBannerH / 2 + 1);
+
+            ctx.textAlign = 'left';
+            ctx.font = `800 27px ${fontBase}`;
+            ctx.fillText(inv.totalDebtValue, pad + 52, y + debtBannerH / 2 + 1);
+
+            y += debtBannerH + 24;
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(pad, y, innerW, footerH);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(pad, y);
+            ctx.lineTo(W - pad, y);
+            ctx.stroke();
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#475569';
+            ctx.font = `700 21px ${fontBase}`;
+            ctx.fillText(inv.footer, W / 2, y + footerH / 2 + 1);
+
+            ctx.restore();
+            return canvas;
+        }
+
+        function downloadInvoicePng() {
+            if (!currentInvoiceData) return;
+            try {
+                const canvas = generateInvoiceCanvas(currentInvoiceData);
+                const dataUrl = canvas.toDataURL('image/png');
+                const base64 = dataUrl.split(',')[1];
+                const ok = saveFileCompatible(base64, `${currentInvoiceData.fileBase}.png`, 'image/png', true);
+                showToast(ok ? 'تم حفظ صورة الفاتورة بنجاح' : 'تعذر حفظ صورة الفاتورة', ok ? 'success' : 'error');
+            } catch (e) {
+                showToast('حدث خطأ أثناء إنشاء الصورة', 'error');
+            }
+        }
+
+        function shareInvoiceImageWhatsApp() {
+            if (!currentInvoiceData) return;
+            const msg = document.getElementById('invoice-message-text').value || currentInvoiceData.message;
+            const waApp = (state.settings && state.settings.waApp) || 'auto';
+
+            try {
+                const canvas = generateInvoiceCanvas(currentInvoiceData);
+                const dataUrl = canvas.toDataURL('image/png');
+                const base64 = dataUrl.split(',')[1];
+
+                if (hasAndroidBridge() && typeof window.AndroidBridge.shareImageToWhatsApp === 'function') {
+                    const ok = window.AndroidBridge.shareImageToWhatsApp(base64, currentInvoiceData.waPhone || '', msg, waApp);
+                    if (ok) return;
+                }
+
+                canvas.toBlob(async blob => {
+                    if (!blob) {
+                        downloadInvoicePng();
+                        return;
+                    }
+                    const fileName = `${currentInvoiceData.fileBase}.png`;
+                    const file = new File([blob], fileName, { type: 'image/png' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({ files: [file], title: currentInvoiceData.headerTitle, text: msg });
+                            return;
+                        } catch (err) {
+                            if (err && err.name === 'AbortError') return;
+                        }
+                    }
+                    copyTextSafe(msg);
+                    saveFileCompatible(base64, fileName, 'image/png', true);
+                    showToast('تم حفظ الصورة ونسخ النص، أرفق الصورة داخل شات العميل', 'info');
+                }, 'image/png');
+            } catch (e) {
+                showToast('تعذر مشاركة صورة الفاتورة', 'error');
+            }
+        }
+
+        /* ==========================================
+           7. NAVIGATION & DROPDOWNS
+           ========================================== */
+        const subtitles = {
+            cafes: 'تسجيل وإدارة بيانات الكافيهات',
+            recharges: 'شحن باقات الإنترنت للكافيهات',
+            deliveries: 'تسليم دفعات الكروت وإرسال الفواتير',
+            payments: 'استكمال الدفع وإرسال الإيصالات',
+            expenses: 'المصروفات العامة وتسكينها',
+            reports: 'التقارير الشاملة والأرباح'
+        };
+
+        function switchScreen(name) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const el = document.getElementById('screen-' + name);
+            if (el) el.classList.add('active');
+            document.getElementById('header-subtitle').textContent = subtitles[name] || '';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.nav === name);
+            });
+
+            if (name === 'reports') renderReports();
+            if (name === 'payments') onPaymentCafeChange();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function populateDropdowns() {
+            const configs = [
+                { id: 'recharge-cafe-select', defVal: '', defTxt: '-- اختر الكافيه --' },
+                { id: 'recharge-filter-cafe', defVal: 'all', defTxt: 'كل الكافيهات' },
+                { id: 'delivery-cafe-select', defVal: '', defTxt: '-- اختر الكافيه --' },
+                { id: 'payment-cafe-select', defVal: '', defTxt: '-- اختر الكافيه --', showDebt: true },
+                { id: 'expense-cafe-select', defVal: 'general', defTxt: 'مصروف عام (غير مخصص لكافيه)' },
+                { id: 'expense-filter-cafe', defVal: 'all', defTxt: 'الكل', extra: { val: 'general', txt: 'مصروفات عامة فقط' } },
+                { id: 'report-cafe-filter', defVal: 'all', defTxt: 'الكل (الإجمالي العام)' }
+            ];
+
+            configs.forEach(cfg => {
+                const sel = document.getElementById(cfg.id);
+                if (!sel) return;
+                const prev = sel.value;
+                sel.innerHTML = `<option value="${cfg.defVal}">${cfg.defTxt}</option>`;
+                if (cfg.extra) sel.innerHTML += `<option value="${cfg.extra.val}">${cfg.extra.txt}</option>`;
+                state.cafes.forEach(c => {
+                    const debt = cfg.showDebt ? getCafeDebt(c.id) : 0;
+                    const label = cfg.showDebt && debt > 0 ? `${c.name} (متبقي: ${fmtMoney(debt)})` : c.name;
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = label;
+                    sel.appendChild(opt);
+                });
+                if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+            });
+        }
+
+        /* ==========================================
+           8. SCREEN 1: CAFES
+           ========================================== */
+        document.getElementById('cafe-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('cafe-id').value;
+            const name = document.getElementById('cafe-name').value.trim();
+            const phone = toLatinDigits(document.getElementById('cafe-phone').value.trim());
+            const packageName = document.getElementById('cafe-package').value.trim();
+            const cardValue = parseFloat(document.getElementById('cafe-card-value').value) || 0;
+            if (!name || !phone || !packageName) return;
+
+            if (id) {
+                const idx = state.cafes.findIndex(c => c.id === id);
+                if (idx !== -1) state.cafes[idx] = { id, name, phone, packageName, cardValue };
+                showToast('تم تحديث بيانات الكافيه');
+            } else {
+                state.cafes.unshift({ id: genId('cafe'), name, phone, packageName, cardValue });
+                showToast('تم حفظ بيانات الكافيه بنجاح');
+            }
+            saveState();
+            resetCafeForm();
+            refreshAll();
+        });
+
+        function editCafe(id) {
+            const c = getCafe(id);
+            if (!c) return;
+            document.getElementById('cafe-id').value = c.id;
+            document.getElementById('cafe-name').value = c.name;
+            document.getElementById('cafe-phone').value = c.phone;
+            document.getElementById('cafe-package').value = c.packageName;
+            document.getElementById('cafe-card-value').value = c.cardValue;
+            document.getElementById('cafe-form-title').innerHTML = `<span class="title-badge bg-amber-soft">✎</span> تعديل بيانات الكافيه`;
+            document.getElementById('cafe-submit-btn').innerHTML = `<span>حفظ التعديلات</span>`;
+            document.getElementById('cancel-cafe-edit').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetCafeForm() {
+            document.getElementById('cafe-form').reset();
+            document.getElementById('cafe-id').value = '';
+            document.getElementById('cafe-form-title').innerHTML = `<span class="title-badge bg-blue-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span> تسجيل كافيه جديد`;
+            document.getElementById('cafe-submit-btn').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>حفظ بيانات الكافيه</span>`;
+            document.getElementById('cancel-cafe-edit').classList.add('hidden');
+        }
+
+        function deleteCafe(id) {
+            const c = getCafe(id);
+            openConfirm('حذف الكافيه', `هل تريد حذف "${c ? c.name : ''}" من قائمة الكافيهات؟`, () => {
+                state.cafes = state.cafes.filter(x => x.id !== id);
+                saveState();
+                refreshAll();
+                showToast('تم حذف الكافيه', 'info');
+            });
+        }
+
+        function renderCafes() {
+            const q = (document.getElementById('cafe-search').value || '').trim().toLowerCase();
+            const list = state.cafes.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q));
+            document.getElementById('cafes-count').textContent = list.length;
+            const box = document.getElementById('cafes-list');
+
+            if (!list.length) {
+                box.innerHTML = `<div class="empty-state">لا توجد كافيهات مطابقة</div>`;
+                return;
+            }
+
+            box.innerHTML = list.map(c => {
+                const debt = getCafeDebt(c.id);
+                return `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${escHtml(c.name)}</div>
+                            <div class="item-sub text-blue" style="font-weight:700;">${escHtml(c.packageName)}</div>
+                        </div>
+                        <a href="tel:${escHtml(c.phone)}" class="phone-link">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <span>${escHtml(c.phone)}</span>
+                        </a>
+                    </div>
+                    <div class="grid-2">
+                        <div class="metrics-box">
+                            <span class="metric-lbl">قيمة الكروت</span>
+                            <span class="metric-val">${fmtMoney(c.cardValue)}</span>
+                        </div>
+                        <div class="metrics-box" style="background:${debt > 0 ? 'var(--red-soft)' : 'var(--green-soft)'};">
+                            <span class="metric-lbl" style="color:${debt > 0 ? 'var(--red)' : 'var(--green)'};">إجمالي المتبقي</span>
+                            <span class="metric-val" style="color:${debt > 0 ? 'var(--red)' : 'var(--green)'};">${fmtMoney(debt)}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions space-between">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button type="button" class="action-pill action-wa" onclick="openCafeDirectChat('${c.id}')">${WA_ICON_SVG}<span>واتساب</span></button>
+                            ${debt > 0 ? `<button type="button" class="action-pill action-stmt" onclick="openCafeStatement('${c.id}')">كشف حساب</button>` : ''}
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                            <button type="button" class="action-pill action-edit" onclick="editCafe('${c.id}')">تعديل</button>
+                            <button type="button" class="action-pill action-del" onclick="deleteCafe('${c.id}')">حذف</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ==========================================
+           9. SCREEN 2: RECHARGES
+           ========================================== */
+        function onRechargeCafeChange() {
+            const c = getCafe(document.getElementById('recharge-cafe-select').value);
+            const box = document.getElementById('recharge-cafe-info');
+            if (c) {
+                document.getElementById('rc-info-name').textContent = c.name;
+                document.getElementById('rc-info-phone').textContent = c.phone;
+                document.getElementById('rc-info-package').textContent = c.packageName;
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('recharge-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cafeId = document.getElementById('recharge-cafe-select').value;
+            const amount = parseFloat(document.getElementById('recharge-amount').value) || 0;
+            const date = document.getElementById('recharge-date').value || todayStr();
+            const notes = document.getElementById('recharge-notes').value.trim();
+            if (!cafeId || amount <= 0) return;
+
+            state.recharges.unshift({ id: genId('rec'), cafeId, amount, date, notes });
+            saveState();
+            this.reset();
+            document.getElementById('recharge-date').value = todayStr();
+            document.getElementById('recharge-cafe-info').classList.add('hidden');
+            refreshAll();
+            showToast('تم تسجيل شحن الباقة بنجاح');
+        });
+
+        function deleteRecharge(id) {
+            openConfirm('حذف عملية شحن', 'هل أنت متأكد من حذف عملية شحن الباقة هذه؟', () => {
+                state.recharges = state.recharges.filter(r => r.id !== id);
+                saveState();
+                refreshAll();
+                showToast('تم حذف عملية الشحن', 'info');
+            });
+        }
+
+        function renderRecharges() {
+            const filter = document.getElementById('recharge-filter-cafe').value;
+            const list = state.recharges.filter(r => filter === 'all' || r.cafeId === filter);
+            document.getElementById('recharges-count').textContent = list.length;
+            const box = document.getElementById('recharges-list');
+
+            if (!list.length) {
+                box.innerHTML = `<div class="empty-state">لا توجد عمليات شحن مسجلة</div>`;
+                return;
+            }
+
+            box.innerHTML = list.map(r => {
+                const c = getCafe(r.cafeId);
+                return `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${escHtml(c ? c.name : 'كافيه محذوف')}</div>
+                            <div class="item-sub text-green" style="font-weight:700;">${escHtml(c ? c.packageName : '-')} ${c ? '• ' + escHtml(c.phone) : ''}</div>
+                            ${r.notes ? `<div class="item-sub">${escHtml(r.notes)}</div>` : ''}
+                            <div class="item-sub">${escHtml(r.date)}</div>
+                        </div>
+                        <div style="text-align:left;">
+                            <div style="font-size:15px;font-weight:800;color:var(--green);">${fmtMoney(r.amount)}</div>
+                            <button type="button" class="action-pill action-del" style="margin-top:6px;" onclick="deleteRecharge('${r.id}')">حذف</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ==========================================
+           10. SCREEN 3: DELIVERIES
+           ========================================== */
+        function onDeliveryCafeChange() {
+            const c = getCafe(document.getElementById('delivery-cafe-select').value);
+            const box = document.getElementById('delivery-cafe-info');
+            if (c) {
+                document.getElementById('dl-info-name').textContent = c.name;
+                document.getElementById('dl-info-phone').textContent = c.phone;
+                document.getElementById('delivery-value').value = c.cardValue;
+                box.classList.remove('hidden');
+                syncDeliveryPaidByType();
+            } else {
+                box.classList.add('hidden');
+                document.getElementById('delivery-status-preview').classList.add('hidden');
+            }
+        }
+
+        function setDeliveryPayType(type) {
+            document.getElementById('delivery-payment-type').value = type;
+            document.querySelectorAll('#delivery-pay-segmented .seg-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.type === type);
+            });
+            syncDeliveryPaidByType();
+        }
+
+        function onDeliveryValueInput() { syncDeliveryPaidByType(); }
+
+        function syncDeliveryPaidByType() {
+            const type = document.getElementById('delivery-payment-type').value;
+            const val = parseFloat(document.getElementById('delivery-value').value) || 0;
+            const paidEl = document.getElementById('delivery-paid');
+            paidEl.value = (type === 'آجل') ? 0 : val;
+            recalcDeliveryRemaining();
+        }
+
+        function recalcDeliveryRemaining() {
+            const val = parseFloat(document.getElementById('delivery-value').value) || 0;
+            const paid = parseFloat(document.getElementById('delivery-paid').value) || 0;
+            const rem = Math.max(0, val - paid);
+            const remEl = document.getElementById('delivery-remaining');
+            remEl.value = fmtMoney(rem);
+            remEl.classList.toggle('is-paid', rem <= 0);
+
+            const badge = document.getElementById('delivery-status-preview');
+            if (val <= 0) {
+                badge.classList.add('hidden');
+                return;
+            }
+            badge.classList.remove('hidden');
+            if (rem <= 0) {
+                badge.className = 'badge badge-green';
+                badge.textContent = 'مدفوع بالكامل';
+            } else if (paid > 0) {
+                badge.className = 'badge badge-amber';
+                badge.textContent = 'دفع جزئي';
+            } else {
+                badge.className = 'badge badge-red';
+                badge.textContent = 'آجل بالكامل';
+            }
+        }
+
+        document.getElementById('delivery-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cafeId = document.getElementById('delivery-cafe-select').value;
+            const value = parseFloat(document.getElementById('delivery-value').value) || 0;
+            const deliveryExpense = parseFloat(document.getElementById('delivery-expense').value) || 0;
+            const paymentType = document.getElementById('delivery-payment-type').value;
+            const paidAtDelivery = parseFloat(document.getElementById('delivery-paid').value) || 0;
+            const date = document.getElementById('delivery-date').value || todayStr();
+            const notes = document.getElementById('delivery-notes').value.trim();
+            const shouldSendWa = document.getElementById('delivery-send-wa').checked;
+
+            if (!cafeId || value <= 0) return;
+            if (paidAtDelivery > value) {
+                showToast('المدفوع لا يمكن أن يتجاوز قيمة دفعة الكروت', 'error');
+                return;
+            }
+
+            if (!state.meta) state.meta = { nextInv: 1001, nextRec: 2001 };
+            const invoiceNo = state.meta.nextInv++;
+            const remaining = Math.max(0, value - paidAtDelivery);
+            const newDelivery = {
+                id: genId('del'),
+                invoiceNo,
+                cafeId,
+                value,
+                paymentType,
+                deliveryExpense,
+                paidAtDelivery,
+                totalPaid: paidAtDelivery,
+                remaining,
+                date,
+                time: nowTimeStr(),
+                notes
+            };
+
+            state.deliveries.unshift(newDelivery);
+            saveState();
+            this.reset();
+            document.getElementById('delivery-date').value = todayStr();
+            document.getElementById('delivery-expense').value = 0;
+            document.getElementById('delivery-remaining').value = '0 ج.م';
+            document.getElementById('delivery-remaining').classList.add('is-paid');
+            document.getElementById('delivery-cafe-info').classList.add('hidden');
+            document.getElementById('delivery-status-preview').classList.add('hidden');
+            syncAutoOpenCheckboxes();
+            setDeliveryPayType('نقدي');
+            refreshAll();
+            showToast(`تم تسجيل دفعة الكروت #${invoiceNo} بنجاح`);
+
+            if (shouldSendWa) {
+                openDeliveryInvoice(newDelivery.id, true);
+            }
+        });
+
+        function deleteDelivery(id) {
+            openConfirm('حذف تسليم كروت', 'سيتم حذف دفعة الكروت وأي دفعات استكمال مرتبطة بها. هل أنت متأكد؟', () => {
+                state.deliveries = state.deliveries.filter(d => d.id !== id);
+                state.payments = state.payments.filter(p => p.deliveryId !== id);
+                saveState();
+                refreshAll();
+                showToast('تم حذف دفعة الكروت', 'info');
+            });
+        }
+
+        function renderDeliveries() {
+            document.getElementById('deliveries-count').textContent = state.deliveries.length;
+            const box = document.getElementById('deliveries-list');
+
+            if (!state.deliveries.length) {
+                box.innerHTML = `<div class="empty-state">لا توجد عمليات تسليم كروت</div>`;
+                return;
+            }
+
+            box.innerHTML = state.deliveries.map(d => {
+                const c = getCafe(d.cafeId);
+                const isPaid = d.remaining <= 0;
+                const invNo = getDeliveryInvoiceNo(d);
+                const payBadge = d.paymentType === 'نقدي' ? 'badge-green' : d.paymentType === 'فودافون كاش' ? 'badge-red' : 'badge-amber';
+                return `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${escHtml(c ? c.name : 'كافيه محذوف')} <span style="font-size:11px;color:var(--text-muted);font-weight:700;">#${escHtml(invNo)}</span></div>
+                            <div class="item-sub">${escHtml(d.date)} ${d.time ? '• ' + escHtml(d.time) : ''} ${c ? '• ' + escHtml(c.phone) : ''}</div>
+                            ${d.notes ? `<div class="item-sub">${escHtml(d.notes)}</div>` : ''}
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                            <span class="badge ${payBadge}">${escHtml(d.paymentType)}</span>
+                            <span class="badge ${isPaid ? 'badge-green' : 'badge-red'}">${isPaid ? 'مسدد بالكامل' : 'متبقي ' + fmtMoney(d.remaining)}</span>
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="metrics-box">
+                            <span class="metric-lbl">قيمة الكروت</span>
+                            <span class="metric-val">${fmtMoney(d.value)}</span>
+                        </div>
+                        <div class="metrics-box">
+                            <span class="metric-lbl">إجمالي المدفوع</span>
+                            <span class="metric-val text-green">${fmtMoney(d.totalPaid)}</span>
+                        </div>
+                        <div class="metrics-box">
+                            <span class="metric-lbl">مصروف تسليم</span>
+                            <span class="metric-val">${fmtMoney(d.deliveryExpense)}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions space-between">
+                        <button type="button" class="action-pill action-wa" onclick="openDeliveryInvoice('${d.id}', false)">${WA_ICON_SVG}<span>إرسال فاتورة واتساب</span></button>
+                        <button type="button" class="action-pill action-del" onclick="deleteDelivery('${d.id}')">حذف</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ==========================================
+           11. SCREEN 4: PAYMENTS (INSTALLMENTS)
+           ========================================== */
+        function onPaymentCafeChange() {
+            const cafeId = document.getElementById('payment-cafe-select').value;
+            const c = getCafe(cafeId);
+            const infoBox = document.getElementById('payment-cafe-info');
+            const batchesWrap = document.getElementById('unpaid-batches-wrapper');
+            const batchesBox = document.getElementById('unpaid-batches-box');
+            const statusBadge = document.getElementById('payment-status-preview');
+            document.getElementById('payment-delivery-id').value = '';
+            document.getElementById('payment-amount').value = '';
+            statusBadge.classList.add('hidden');
+
+            if (!c) {
+                infoBox.classList.add('hidden');
+                batchesWrap.classList.add('hidden');
+                return;
+            }
+
+            const totalDebt = getCafeDebt(c.id);
+            document.getElementById('pay-info-name').textContent = c.name;
+            document.getElementById('pay-info-phone').textContent = c.phone;
+            document.getElementById('pay-info-total-debt').textContent = fmtMoney(totalDebt);
+            infoBox.classList.remove('hidden');
+
+            const unpaid = state.deliveries.filter(d => d.cafeId === cafeId && d.remaining > 0);
+            batchesWrap.classList.remove('hidden');
+
+            if (!unpaid.length) {
+                batchesBox.innerHTML = `<div style="text-align:center;font-size:12.5px;color:var(--green);font-weight:700;padding:8px;">لا توجد دفعات كروت متبقي عليها مبالغ لهذا العميل ✓</div>`;
+                return;
+            }
+
+            batchesBox.innerHTML = unpaid.map((b, idx) => `
+                <div class="batch-option ${idx === 0 ? 'selected' : ''}" data-batch-id="${b.id}" onclick="selectUnpaidBatch('${b.id}')">
+                    <div class="info-row">
+                        <span style="font-size:12.5px;font-weight:800;">دفعة #${escHtml(getDeliveryInvoiceNo(b))} بتاريخ ${escHtml(b.date)}</span>
+                        <span class="badge badge-red">متبقي: ${fmtMoney(b.remaining)}</span>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+                        القيمة الأصلية: <strong>${fmtMoney(b.value)}</strong> • المدفوع سابقاً: <strong class="text-green">${fmtMoney(b.totalPaid)}</strong>
+                    </div>
+                </div>
+            `).join('');
+
+            selectUnpaidBatch(unpaid[0].id);
+        }
+
+        function selectUnpaidBatch(deliveryId) {
+            const batch = state.deliveries.find(d => d.id === deliveryId);
+            if (!batch) return;
+            document.getElementById('payment-delivery-id').value = batch.id;
+            const amtEl = document.getElementById('payment-amount');
+            amtEl.value = batch.remaining;
+            amtEl.max = batch.remaining;
+
+            document.querySelectorAll('#unpaid-batches-box .batch-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.batchId === deliveryId);
+            });
+            updatePaymentStatusPreview();
+        }
+
+        function updatePaymentStatusPreview() {
+            const deliveryId = document.getElementById('payment-delivery-id').value;
+            const amt = parseFloat(document.getElementById('payment-amount').value) || 0;
+            const badge = document.getElementById('payment-status-preview');
+            const batch = state.deliveries.find(d => d.id === deliveryId);
+            if (!batch || amt <= 0) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const remAfter = Math.max(0, batch.remaining - amt);
+            const totalDebtAfter = Math.max(0, getCafeDebt(batch.cafeId) - amt);
+            badge.classList.remove('hidden');
+            if (amt > batch.remaining) {
+                badge.className = 'badge badge-red';
+                badge.textContent = 'أكبر من المتبقي';
+            } else if (remAfter <= 0 && totalDebtAfter <= 0) {
+                badge.className = 'badge badge-green';
+                badge.textContent = 'تصفية الحساب';
+            } else if (remAfter <= 0) {
+                badge.className = 'badge badge-green';
+                badge.textContent = 'سداد كامل الدفعة';
+            } else {
+                badge.className = 'badge badge-amber';
+                badge.textContent = 'سداد جزئي';
+            }
+        }
+
+        document.getElementById('payment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cafeId = document.getElementById('payment-cafe-select').value;
+            const deliveryId = document.getElementById('payment-delivery-id').value;
+            const amount = parseFloat(document.getElementById('payment-amount').value) || 0;
+            const method = document.getElementById('payment-method').value;
+            const date = document.getElementById('payment-date').value || todayStr();
+            const shouldSendWa = document.getElementById('payment-send-wa').checked;
+
+            const batch = state.deliveries.find(d => d.id === deliveryId);
+            if (!cafeId || !batch) {
+                showToast('يرجى اختيار دفعة كروت متبقي عليها مبلغ', 'error');
+                return;
+            }
+            if (amount <= 0 || amount > batch.remaining) {
+                showToast(`المبلغ يجب أن يكون بين 1 و ${fmtMoney(batch.remaining)}`, 'error');
+                return;
+            }
+
+            if (!state.meta) state.meta = { nextInv: 1001, nextRec: 2001 };
+            const receiptNo = state.meta.nextRec++;
+            const batchRemainingBefore = Number(batch.remaining) || 0;
+            const totalDebtBefore = getCafeDebt(cafeId);
+
+            batch.remaining = Math.max(0, batchRemainingBefore - amount);
+            batch.totalPaid = (Number(batch.totalPaid) || 0) + amount;
+
+            const totalDebtAfter = Math.max(0, totalDebtBefore - amount);
+            const newPayment = {
+                id: genId('pay'),
+                receiptNo,
+                cafeId,
+                deliveryId,
+                amount,
+                method,
+                date,
+                time: nowTimeStr(),
+                batchInvoiceNo: getDeliveryInvoiceNo(batch),
+                batchDate: batch.date,
+                batchValue: Number(batch.value) || 0,
+                batchRemainingBefore,
+                batchRemainingAfter: batch.remaining,
+                totalDebtBefore,
+                totalDebtAfter
+            };
+
+            state.payments.unshift(newPayment);
+            saveState();
+            refreshAll();
+            onPaymentCafeChange();
+            showToast(`تم تسجيل إيصال السداد #${receiptNo} وتحديث المتبقي`);
+
+            if (shouldSendWa) {
+                openPaymentReceipt(newPayment.id, true);
+            }
+        });
+
+        function deletePayment(id) {
+            const p = state.payments.find(x => x.id === id);
+            if (!p) return;
+            openConfirm('حذف دفعة استكمال', 'سيتم حذف الدفعة وإعادة المبلغ للمتبقي على دفعة الكروت. هل أنت متأكد؟', () => {
+                const batch = state.deliveries.find(d => d.id === p.deliveryId);
+                if (batch) {
+                    batch.remaining = Math.min(batch.value, (Number(batch.remaining) || 0) + p.amount);
+                    batch.totalPaid = Math.max(0, (Number(batch.totalPaid) || 0) - p.amount);
+                }
+                state.payments = state.payments.filter(x => x.id !== id);
+                saveState();
+                refreshAll();
+                onPaymentCafeChange();
+                showToast('تم حذف الدفعة وإعادة المتبقي', 'info');
+            });
+        }
+
+        function renderPayments() {
+            document.getElementById('payments-count').textContent = state.payments.length;
+            const box = document.getElementById('payments-list');
+
+            if (!state.payments.length) {
+                box.innerHTML = `<div class="empty-state">لا توجد دفعات استكمال مسجلة</div>`;
+                return;
+            }
+
+            box.innerHTML = state.payments.map(p => {
+                const c = getCafe(p.cafeId);
+                const b = state.deliveries.find(d => d.id === p.deliveryId);
+                const recNo = getPaymentReceiptNo(p);
+                const snap = computePaymentHistoricalSnapshot(p);
+                const settledLabel = snap.remAfter <= 0 ? 'سداد كامل' : 'سداد جزئي';
+                return `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${escHtml(c ? c.name : 'كافيه محذوف')} <span style="font-size:11px;color:var(--text-muted);font-weight:700;">#${escHtml(recNo)}</span></div>
+                            <div class="item-sub">سداد على دفعة ${b ? '#' + escHtml(getDeliveryInvoiceNo(b)) + ' (' + escHtml(b.date) + ')' : '-'} • ${escHtml(p.method)}</div>
+                            <div class="item-sub">${escHtml(p.date)} ${p.time ? '• ' + escHtml(p.time) : ''}</div>
+                        </div>
+                        <div style="text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                            <div style="font-size:15px;font-weight:800;color:var(--green);">+ ${fmtMoney(p.amount)}</div>
+                            <span class="badge ${snap.remAfter <= 0 ? 'badge-green' : 'badge-amber'}">${settledLabel}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions space-between">
+                        <button type="button" class="action-pill action-wa" onclick="openPaymentReceipt('${p.id}', false)">${WA_ICON_SVG}<span>إرسال إيصال واتساب</span></button>
+                        <button type="button" class="action-pill action-del" onclick="deletePayment('${p.id}')">حذف</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ==========================================
+           12. SCREEN 5: GENERAL EXPENSES
+           ========================================== */
+        document.getElementById('expense-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const description = document.getElementById('expense-desc').value.trim();
+            const amount = parseFloat(document.getElementById('expense-amount').value) || 0;
+            const date = document.getElementById('expense-date').value || todayStr();
+            const cafeId = document.getElementById('expense-cafe-select').value || 'general';
+            if (!description || amount <= 0) return;
+
+            state.expenses.unshift({ id: genId('exp'), cafeId, description, amount, date });
+            saveState();
+            this.reset();
+            document.getElementById('expense-date').value = todayStr();
+            refreshAll();
+            showToast('تم حفظ المصروف بنجاح');
+        });
+
+        function deleteExpense(id) {
+            openConfirm('حذف مصروف', 'هل أنت متأكد من حذف هذا المصروف؟', () => {
+                state.expenses = state.expenses.filter(x => x.id !== id);
+                saveState();
+                refreshAll();
+                showToast('تم حذف المصروف', 'info');
+            });
+        }
+
+        function renderExpenses() {
+            const filter = document.getElementById('expense-filter-cafe').value;
+            const list = state.expenses.filter(e => filter === 'all' || e.cafeId === filter);
+            document.getElementById('expenses-count').textContent = list.length;
+            const total = list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            document.getElementById('expenses-total-banner').textContent = fmtMoney(total);
+
+            const box = document.getElementById('expenses-list');
+            if (!list.length) {
+                box.innerHTML = `<div class="empty-state">لا توجد مصروفات مسجلة</div>`;
+                return;
+            }
+
+            box.innerHTML = list.map(e => {
+                const c = e.cafeId === 'general' ? null : getCafe(e.cafeId);
+                const tag = e.cafeId === 'general' ? 'مصروف عام' : (c ? c.name : 'كافيه محذوف');
+                return `
+                <div class="item-card">
+                    <div class="item-top">
+                        <div>
+                            <div class="item-title">${escHtml(e.description)}</div>
+                            <div style="margin-top:4px;display:flex;align-items:center;gap:6px;">
+                                <span class="badge ${e.cafeId === 'general' ? 'badge-slate' : 'badge-blue'}">${escHtml(tag)}</span>
+                                <span class="item-sub" style="margin-top:0;">${escHtml(e.date)}</span>
+                            </div>
+                        </div>
+                        <div style="text-align:left;">
+                            <div style="font-size:15px;font-weight:800;color:var(--red);">${fmtMoney(e.amount)}</div>
+                            <button type="button" class="action-pill action-del" style="margin-top:6px;" onclick="deleteExpense('${e.id}')">حذف</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ==========================================
+           13. SCREEN 6: COMPREHENSIVE REPORTS
+           ========================================== */
+        function setReportRange(range) {
+            document.querySelectorAll('#report-chips .chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.range === range);
+            });
+            const fromEl = document.getElementById('report-date-from');
+            const toEl = document.getElementById('report-date-to');
+            const today = todayStr();
+
+            if (range === 'all') { fromEl.value = ''; toEl.value = ''; }
+            else if (range === 'today') { fromEl.value = today; toEl.value = today; }
+            else if (range === 'week') { fromEl.value = daysAgoStr(6); toEl.value = today; }
+            else if (range === 'month') {
+                const d = new Date();
+                fromEl.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+                toEl.value = today;
+            }
+            renderReports();
+        }
+
+        function onCustomDateFilter() {
+            document.querySelectorAll('#report-chips .chip').forEach(c => c.classList.remove('active'));
+            renderReports();
+        }
+
+        function getFilteredReport() {
+            const cafeFilter = document.getElementById('report-cafe-filter').value;
+            const from = document.getElementById('report-date-from').value;
+            const to = document.getElementById('report-date-to').value;
+            const inDate = dt => (!from || dt >= from) && (!to || dt <= to);
+            const inCafe = id => cafeFilter === 'all' || id === cafeFilter;
+
+            return {
+                cafeFilter, from, to,
+                deliveries: state.deliveries.filter(d => inCafe(d.cafeId) && inDate(d.date)),
+                payments: state.payments.filter(p => inCafe(p.cafeId) && inDate(p.date)),
+                recharges: state.recharges.filter(r => inCafe(r.cafeId) && inDate(r.date)),
+                expenses: state.expenses.filter(e => inCafe(e.cafeId) && inDate(e.date))
+            };
+        }
+
+        function renderReports() {
+            const f = getFilteredReport();
+            const brand = (state.settings && state.settings.brandName) || 'MEGA';
+            document.getElementById('print-brand-heading').textContent = `تقرير إدارة الكافيهات - ${brand}`;
+            const cafeLabel = f.cafeFilter === 'all' ? 'جميع الكافيهات' : (getCafe(f.cafeFilter)?.name || '');
+            const periodLabel = (f.from || f.to) ? `من ${f.from || 'البداية'} إلى ${f.to || 'الآن'}` : 'كل الفترات';
+            document.getElementById('print-summary-text').textContent = `${cafeLabel} • ${periodLabel}`;
+
+            const totalSales = f.deliveries.reduce((s, d) => s + d.value, 0);
+            let cashCollected = 0, vcCollected = 0;
+            f.deliveries.forEach(d => {
+                if (d.paymentType === 'فودافون كاش') vcCollected += d.paidAtDelivery;
+                else cashCollected += d.paidAtDelivery;
+            });
+            f.payments.forEach(p => {
+                if (p.method === 'فودافون كاش') vcCollected += p.amount;
+                else cashCollected += p.amount;
+            });
+            const totalCollected = cashCollected + vcCollected;
+            const totalRemaining = f.deliveries.reduce((s, d) => s + d.remaining, 0);
+            const totalRecharges = f.recharges.reduce((s, r) => s + r.amount, 0);
+            const delExp = f.deliveries.reduce((s, d) => s + d.deliveryExpense, 0);
+            const genExp = f.expenses.reduce((s, e) => s + e.amount, 0);
+            const totalExpenses = delExp + genExp;
+
+            const actualProfit = totalCollected - totalRecharges - totalExpenses;
+            const expectedProfit = totalSales - totalRecharges - totalExpenses;
+
+            document.getElementById('kpi-sales').textContent = fmtMoney(totalSales);
+            document.getElementById('kpi-collected').textContent = fmtMoney(totalCollected);
+            document.getElementById('kpi-collected-breakdown').textContent = `نقدي: ${fmtMoney(cashCollected)} | كاش: ${fmtMoney(vcCollected)}`;
+            document.getElementById('kpi-remaining').textContent = fmtMoney(totalRemaining);
+            document.getElementById('kpi-recharges').textContent = fmtMoney(totalRecharges);
+            document.getElementById('kpi-expenses').textContent = fmtMoney(totalExpenses);
+            document.getElementById('kpi-expenses-breakdown').textContent = `تسليم: ${fmtMoney(delExp)} | عامة: ${fmtMoney(genExp)}`;
+            document.getElementById('kpi-actual-profit').textContent = fmtMoney(actualProfit);
+            document.getElementById('kpi-expected-profit').textContent = fmtMoney(expectedProfit);
+
+            const cafesToShow = f.cafeFilter === 'all' ? state.cafes : state.cafes.filter(c => c.id === f.cafeFilter);
+            const tbody = document.getElementById('report-cafe-tbody');
+            if (!cafesToShow.length) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-light);">لا توجد بيانات</td></tr>`;
+            } else {
+                tbody.innerHTML = cafesToShow.map(c => {
+                    const cDel = f.deliveries.filter(d => d.cafeId === c.id);
+                    const cPay = f.payments.filter(p => p.cafeId === c.id);
+                    const cRec = f.recharges.filter(r => r.cafeId === c.id);
+                    const cExp = f.expenses.filter(e => e.cafeId === c.id);
+
+                    const sales = cDel.reduce((s, d) => s + d.value, 0);
+                    const coll = cDel.reduce((s, d) => s + d.paidAtDelivery, 0) + cPay.reduce((s, p) => s + p.amount, 0);
+                    const rem = cDel.reduce((s, d) => s + d.remaining, 0);
+                    const rec = cRec.reduce((s, r) => s + r.amount, 0);
+                    const exp = cDel.reduce((s, d) => s + d.deliveryExpense, 0) + cExp.reduce((s, e) => s + e.amount, 0);
+                    const actP = coll - rec - exp;
+                    const expP = sales - rec - exp;
+
+                    return `
+                    <tr>
+                        <td style="font-weight:800;">${escHtml(c.name)}</td>
+                        <td class="text-blue">${fmtMoney(sales)}</td>
+                        <td class="text-green">${fmtMoney(coll)}</td>
+                        <td class="text-amber">${fmtMoney(rem)}</td>
+                        <td class="text-blue">${fmtMoney(rec)}</td>
+                        <td class="text-red">${fmtMoney(exp)}</td>
+                        <td style="font-weight:800;color:${actP >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtMoney(actP)}</td>
+                        <td style="font-weight:800;color:${expP >= 0 ? 'var(--brand-blue)' : 'var(--red)'};">${fmtMoney(expP)}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            const ops = [];
+            f.deliveries.forEach(d => ops.push({
+                date: d.date, type: 'تسليم كروت', badge: 'badge-blue',
+                cafe: getCafe(d.cafeId)?.name || 'كافيه محذوف',
+                desc: `#${getDeliveryInvoiceNo(d)} • ${d.paymentType} • مدفوع: ${fmtMoney(d.paidAtDelivery)} • متبقي: ${fmtMoney(d.remaining)}`,
+                amount: fmtMoney(d.value), cls: 'text-blue',
+                waBtn: `<button type="button" class="action-pill action-wa" onclick="openDeliveryInvoice('${d.id}', false)">${WA_ICON_SVG}<span>فاتورة</span></button>`
+            }));
+            f.payments.forEach(p => ops.push({
+                date: p.date, type: 'استكمال دفع', badge: 'badge-amber',
+                cafe: getCafe(p.cafeId)?.name || 'كافيه محذوف',
+                desc: `#${getPaymentReceiptNo(p)} • طريقة السداد: ${p.method}`,
+                amount: '+ ' + fmtMoney(p.amount), cls: 'text-green',
+                waBtn: `<button type="button" class="action-pill action-wa" onclick="openPaymentReceipt('${p.id}', false)">${WA_ICON_SVG}<span>إيصال</span></button>`
+            }));
+            f.recharges.forEach(r => ops.push({
+                date: r.date, type: 'شحن باقة', badge: 'badge-green',
+                cafe: getCafe(r.cafeId)?.name || 'كافيه محذوف',
+                desc: r.notes || 'شحن باقة إنترنت',
+                amount: '- ' + fmtMoney(r.amount), cls: 'text-blue',
+                waBtn: ''
+            }));
+            f.expenses.forEach(e => ops.push({
+                date: e.date, type: 'مصروف', badge: 'badge-red',
+                cafe: e.cafeId === 'general' ? 'مصروف عام' : (getCafe(e.cafeId)?.name || 'كافيه محذوف'),
+                desc: e.description,
+                amount: '- ' + fmtMoney(e.amount), cls: 'text-red',
+                waBtn: ''
+            }));
+
+            ops.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            document.getElementById('report-ops-count').textContent = ops.length;
+            const opsBox = document.getElementById('report-ops-list');
+
+            if (!ops.length) {
+                opsBox.innerHTML = `<div class="empty-state">لا توجد حركات في هذه الفترة</div>`;
+            } else {
+                opsBox.innerHTML = ops.map(o => `
+                <div class="item-card" style="padding:11px 12px;">
+                    <div class="item-top">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <span class="badge ${o.badge}">${o.type}</span>
+                                <span style="font-size:13px;font-weight:800;">${escHtml(o.cafe)}</span>
+                            </div>
+                            <div class="item-sub">${escHtml(o.desc)}</div>
+                            <div class="item-sub">${escHtml(o.date)}</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                            <div class="${o.cls}" style="font-size:13.5px;font-weight:800;white-space:nowrap;">${o.amount}</div>
+                            ${o.waBtn}
+                        </div>
+                    </div>
+                </div>`).join('');
+            }
+        }
+
+        function exportReportCSV() {
+            const f = getFilteredReport();
+            const rows = [['التاريخ', 'نوع الحركة', 'الكافيه', 'التفاصيل', 'المبلغ (ج.م)']];
+            f.deliveries.forEach(d => rows.push([d.date, 'تسليم كروت', getCafe(d.cafeId)?.name || '', `#${getDeliveryInvoiceNo(d)} - ${d.paymentType} - مدفوع ${d.paidAtDelivery} - متبقي ${d.remaining}`, d.value]));
+            f.payments.forEach(p => rows.push([p.date, 'استكمال دفع', getCafe(p.cafeId)?.name || '', `#${getPaymentReceiptNo(p)} - ${p.method}`, p.amount]));
+            f.recharges.forEach(r => rows.push([r.date, 'شحن باقة', getCafe(r.cafeId)?.name || '', r.notes || 'شحن باقة', -r.amount]));
+            f.expenses.forEach(e => rows.push([e.date, 'مصروف', e.cafeId === 'general' ? 'مصروف عام' : (getCafe(e.cafeId)?.name || ''), e.description, -e.amount]));
+
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const ok = saveFileCompatible(csv, `تقرير_الكافيهات_${todayStr()}.csv`, 'text/csv', false);
+            showToast(ok ? 'تم تصدير التقرير بصيغة Excel (CSV)' : 'تعذر تصدير التقرير', ok ? 'success' : 'error');
+        }
+
+        /* ==========================================
+           14. INIT
+           ========================================== */
+        function refreshAll() {
+            populateDropdowns();
+            renderCafes();
+            renderRecharges();
+            renderDeliveries();
+            renderPayments();
+            renderExpenses();
+            renderReports();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const t = todayStr();
+            document.getElementById('recharge-date').value = t;
+            document.getElementById('delivery-date').value = t;
+            document.getElementById('payment-date').value = t;
+            document.getElementById('expense-date').value = t;
+            loadState();
+            syncAutoOpenCheckboxes();
+            refreshAll();
+        });
+    </script>
+</body>
+</html>
