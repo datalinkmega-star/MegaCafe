@@ -2328,9 +2328,12 @@
             const val = Number(d.value) || 0;
             const paid = Number(d.paidAtDelivery) || 0;
             const remAtDelivery = Math.max(0, val - paid);
-            const currentRem = Number(d.remaining) || 0;
-            const totalDebt = c ? getCafeDebt(c.id) : currentRem;
+            const liveDebt = c ? getCafeDebt(c.id) : remAtDelivery;
+            const totalDebt = d.totalDebtAtDelivery != null
+                ? Number(d.totalDebtAtDelivery)
+                : Math.max(remAtDelivery, liveDebt);
             const timeTxt = d.time ? ` - ${d.time}` : '';
+            const lrm = '\u200E';
 
             let statusType, statusLabel, stampText, headerTitle;
             if (remAtDelivery <= 0) {
@@ -2351,10 +2354,6 @@
             }
 
             const notesLine = d.notes ? `\n*تفاصيل / ملاحظات:* ${d.notes}` : '';
-            const extraPaidLater = (Number(d.totalPaid) || 0) - paid;
-            const currentStatusLine = extraPaidLater > 0
-                ? `\n*إجمالي المسدد حتى الآن:* ${fmtInvMoney(d.totalPaid)}\n*المتبقي حالياً من الدفعة:* ${fmtInvMoney(currentRem)}`
-                : '';
 
             let msg = '';
             if (remAtDelivery <= 0) {
@@ -2362,8 +2361,8 @@
 `🧾 *فاتورة استلام دفعة كروت — ${brand}*
 ━━━━━━━━━━━━━━━
 *الكافيه:* ${c ? c.name : 'عميل'}
-*رقم الفاتورة:* #${invNo}
-*التاريخ:* ${d.date}${timeTxt}
+*رقم الفاتورة:* ${lrm}#${invNo}${lrm}
+*التاريخ:* ${lrm}${d.date}${lrm}${timeTxt}
 *طريقة السداد:* ${d.paymentType}
 ━━━━━━━━━━━━━━━
 *قيمة دفعة الكروت:* ${fmtInvMoney(val)}
@@ -2371,23 +2370,23 @@
 *المتبقي من هذه الدفعة:* 0 ج.م
 *الحالة:* ${statusLabel}${notesLine}
 ━━━━━━━━━━━━━━━
-*إجمالي المديونية الحالية:* ${fmtInvMoney(totalDebt)}
+*إجمالي المديونية وقت التسليم:* ${fmtInvMoney(totalDebt)}
 ${footer}`;
             } else {
                 msg =
 `🧾 *فاتورة استلام دفعة كروت — ${brand}*
 ━━━━━━━━━━━━━━━
 *الكافيه:* ${c ? c.name : 'عميل'}
-*رقم الفاتورة:* #${invNo}
-*التاريخ:* ${d.date}${timeTxt}
+*رقم الفاتورة:* ${lrm}#${invNo}${lrm}
+*التاريخ:* ${lrm}${d.date}${lrm}${timeTxt}
 *طريقة السداد:* ${d.paymentType}
 ━━━━━━━━━━━━━━━
 *قيمة دفعة الكروت:* ${fmtInvMoney(val)}
 *المدفوع عند الاستلام:* ${fmtInvMoney(paid)}
 *المتبقي من هذه الدفعة:* ${fmtInvMoney(remAtDelivery)}
-*الحالة:* ${statusLabel}${currentStatusLine}${notesLine}
+*الحالة:* ${statusLabel}${notesLine}
 ━━━━━━━━━━━━━━━
-*إجمالي المديونية الحالية:* ${fmtInvMoney(totalDebt)}
+*إجمالي المديونية وقت التسليم:* ${fmtInvMoney(totalDebt)}
 ${footer}`;
             }
 
@@ -2398,10 +2397,6 @@ ${footer}`;
                 { label: 'المدفوع عند الاستلام', value: fmtInvMoney(paid), cls: paid > 0 ? 'paid-hl' : '' },
                 { label: 'المتبقي من الدفعة', value: fmtInvMoney(remAtDelivery), cls: remAtDelivery > 0 ? 'rem-hl' : 'paid-hl' }
             ];
-            if (extraPaidLater > 0) {
-                rows.push({ label: 'إجمالي المسدد حتى الآن', value: fmtInvMoney(d.totalPaid) });
-                rows.push({ label: 'المتبقي الحالي للدفعة', value: fmtInvMoney(currentRem), cls: currentRem > 0 ? 'rem-hl' : 'paid-hl' });
-            }
 
             return {
                 kind: 'delivery',
@@ -2416,7 +2411,7 @@ ${footer}`;
                 stampText,
                 rows,
                 notes: d.notes || '',
-                totalDebtLabel: totalDebt <= 0 ? 'إجمالي الرصيد المتبقي:' : 'إجمالي المديونية الحالية:',
+                totalDebtLabel: totalDebt <= 0 ? 'إجمالي الرصيد المتبقي وقت التسليم:' : 'إجمالي المديونية وقت التسليم:',
                 totalDebtValue: fmtInvMoney(totalDebt),
                 totalDebtZero: totalDebt <= 0,
                 footer,
@@ -2502,22 +2497,23 @@ ${footer}`;
                 headerTitle = 'إيصال سداد (تحت الحساب)';
             }
 
+            const lrm = '\u200E';
             const msg =
 `${snap.remAfter <= 0 ? '✅' : '💰'} *${headerTitle} — ${brand}*
 ━━━━━━━━━━━━━━━
 *الكافيه:* ${c ? c.name : 'عميل'}
-*رقم الإيصال:* #${recNo}
-*التاريخ:* ${p.date}${timeTxt}
-*عن دفعة الكروت:* #${snap.batchInvoiceNo} (${snap.batchDate})
+*رقم الإيصال:* ${lrm}#${recNo}${lrm}
+*التاريخ:* ${lrm}${p.date}${lrm}${timeTxt}
+*عن دفعة الكروت:* ${lrm}#${snap.batchInvoiceNo}${lrm} (${lrm}${snap.batchDate}${lrm})
 *طريقة السداد:* ${p.method}
 ━━━━━━━━━━━━━━━
 *قيمة الدفعة الأصلية:* ${fmtInvMoney(snap.batchValue)}
 *المتبقي قبل السداد:* ${fmtInvMoney(snap.remBefore)}
-*المبلغ المستلم الآن:* ${fmtInvMoney(amount)}
+*مبلغ الاستكمال المسدد:* ${fmtInvMoney(amount)}
 *المتبقي من الدفعة بعد السداد:* ${fmtInvMoney(snap.remAfter)}
 *الحالة:* ${statusLabel}
 ━━━━━━━━━━━━━━━
-*إجمالي المديونية المتبقية:* ${fmtInvMoney(totalDebtShown)}
+*إجمالي المديونية بعد السداد:* ${fmtInvMoney(totalDebtShown)}
 ${footer}`;
 
             const rows = [
@@ -2526,7 +2522,7 @@ ${footer}`;
                 { label: 'طريقة السداد', value: p.method },
                 { label: 'قيمة الدفعة الأصلية', value: fmtInvMoney(snap.batchValue) },
                 { label: 'المتبقي قبل السداد', value: fmtInvMoney(snap.remBefore) },
-                { label: 'المبلغ المستلم الآن', value: fmtInvMoney(amount), cls: 'paid-hl' },
+                { label: 'مبلغ الاستكمال المسدد', value: fmtInvMoney(amount), cls: 'paid-hl' },
                 { label: 'المتبقي بعد السداد', value: fmtInvMoney(snap.remAfter), cls: snap.remAfter > 0 ? 'rem-hl' : 'paid-hl' }
             ];
 
@@ -2995,7 +2991,8 @@ ${footer}`;
 
         function shareInvoiceImageWhatsApp() {
             if (!currentInvoiceData) return;
-            const msg = document.getElementById('invoice-message-text').value || currentInvoiceData.message;
+            const lrm = '\u200E';
+            const msg = `${currentInvoiceData.headerTitle} ${lrm}${currentInvoiceData.docNo}${lrm} — ${currentInvoiceData.cafeName} | ${currentInvoiceData.brand}`;
             const waApp = (state.settings && state.settings.waApp) || 'auto';
 
             try {
@@ -3349,6 +3346,7 @@ ${footer}`;
             if (!state.meta) state.meta = { nextInv: 1001, nextRec: 2001 };
             const invoiceNo = state.meta.nextInv++;
             const remaining = Math.max(0, value - paidAtDelivery);
+            const totalDebtAtDelivery = getCafeDebt(cafeId) + remaining;
             const newDelivery = {
                 id: genId('del'),
                 invoiceNo,
@@ -3359,6 +3357,7 @@ ${footer}`;
                 paidAtDelivery,
                 totalPaid: paidAtDelivery,
                 remaining,
+                totalDebtAtDelivery,
                 date,
                 time: nowTimeStr(),
                 notes
