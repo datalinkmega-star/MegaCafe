@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MegaCafe" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/mega_blue</item>
+        <item name="colorPrimaryDark">@color/mega_navy</item>
+        <item name="colorAccent">@color/mega_amber</item>
+        <item name="android:statusBarColor">@color/mega_navy</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#F1F5F9</item>
+    </style>
+</resources>
