@@ -1075,6 +1075,16 @@
 
         .hidden { display: none !important; }
 
+        .landline-banner{border-radius:14px;padding:12px 13px;border:1.5px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 100%);display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow-sm);}
+        .landline-banner.due-soon{border-color:#fbbf24;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);}
+        .landline-banner.due-today{border-color:#f87171;background:linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%);}
+        .landline-banner-title{font-size:13px;font-weight:800;color:var(--text-main);}
+        .landline-banner-sub{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+        .landline-chip{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:8px;background:var(--purple-soft);color:var(--purple);font-size:11.5px;font-weight:800;direction:ltr;}
+        .action-landline{background:var(--purple-soft);color:var(--purple);}
+        .ll-row{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+        .ll-row.sent{background:#ecfdf5;border-color:#a7f3d0;}
+
         /* ==========================================
            PRINT STYLES (REPORT + SINGLE INVOICE)
            ========================================== */
@@ -1137,6 +1147,13 @@
         <main class="app-main">
             <!-- SCREEN 1: الكافيهات -->
             <section id="screen-cafes" class="screen active">
+                <div id="landline-reminder-banner" class="landline-banner hidden">
+                    <div>
+                        <div id="ll-banner-title" class="landline-banner-title">تذكير فاتورة الخطوط الأرضية (يوم 25)</div>
+                        <div id="ll-banner-sub" class="landline-banner-sub">0 خط مسجّل</div>
+                    </div>
+                    <button type="button" class="btn btn-wa btn-sm" style="white-space:nowrap;" onclick="openLandlineModal()">إرسال التذكيرات</button>
+                </div>
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title" id="cafe-form-title">
@@ -1164,9 +1181,15 @@
                                 <input type="number" id="cafe-card-value" class="input" required min="0" step="any" placeholder="1000">
                             </div>
                         </div>
-                        <div class="field">
-                            <label>اسم الباقة <span class="req">*</span></label>
-                            <input type="text" id="cafe-package" class="input" required placeholder="مثال: باقة سوبر 250 جيجا">
+                        <div class="grid-2">
+                            <div class="field">
+                                <label>رقم التليفون الأرضي</label>
+                                <input type="tel" id="cafe-landline" class="input ltr" placeholder="03xxxxxxx">
+                            </div>
+                            <div class="field">
+                                <label>اسم الباقة <span class="req">*</span></label>
+                                <input type="text" id="cafe-package" class="input" required placeholder="باقة سوبر 250 جيجا">
+                            </div>
                         </div>
                         <button type="submit" id="cafe-submit-btn" class="btn btn-blue">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
@@ -1177,7 +1200,7 @@
 
                 <div class="search-wrap">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="cafe-search" class="input" placeholder="ابحث باسم الكافيه أو رقم التليفون..." oninput="renderCafes()">
+                    <input type="text" id="cafe-search" class="input" placeholder="ابحث باسم الكافيه أو الموبايل أو الأرضي..." oninput="renderCafes()">
                 </div>
 
                 <div>
@@ -1753,6 +1776,29 @@
         </div>
     </div>
 
+    <div id="landline-modal" class="modal-backdrop no-print" onclick="if(event.target===this) closeLandlineModal()">
+        <div class="modal-box">
+            <div class="info-row" style="border-bottom:1px solid var(--border);padding-bottom:9px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="title-badge bg-purple-soft" style="width:28px;height:28px;">☎</span>
+                    <span style="font-size:14.5px;font-weight:800;">تذكير فاتورة الأرضي (يوم 25)</span>
+                </div>
+                <button class="link-btn" style="color:var(--text-muted);font-size:19px;" onclick="closeLandlineModal()">✕</button>
+            </div>
+            <div class="grid-2">
+                <div class="field"><label>الشهر المستهدف</label><select id="ll-month-select" class="select" onchange="renderLandlineModalList()"></select></div>
+                <div class="field"><label>حالة الإرسال</label><input type="text" id="ll-progress-text" class="input" readonly value="0 / 0" style="font-weight:800;text-align:center;"></div>
+            </div>
+            <div id="ll-preview-box" class="info-box blue" style="font-size:12px;line-height:1.6;"></div>
+            <button type="button" id="ll-send-next-btn" class="btn btn-wa" onclick="sendNextLandlineReminder()"><span>إرسال للخط التالي على واتساب</span></button>
+            <div id="ll-lines-list" class="list-stack" style="max-height:260px;overflow-y:auto;"></div>
+            <div class="info-row" style="padding-top:4px;border-top:1px solid var(--border);">
+                <button type="button" class="link-btn" style="color:var(--text-muted);" onclick="resetLandlineMonthStatus()">إعادة ضبط حالة الشهر</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="closeLandlineModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
     <!-- CUSTOM CONFIRMATION MODAL -->
     <div id="confirm-modal" class="modal-backdrop no-print">
         <div class="modal-box" style="text-align:center;max-width:340px;">
@@ -1940,7 +1986,8 @@
             payments: [],
             expenses: [],
             settings: { ...DEFAULT_SETTINGS },
-            meta: { nextInv: 1001, nextRec: 2001 }
+            meta: { nextInv: 1001, nextRec: 2001 },
+            landlineReminders: {}
         };
 
         let confirmAction = null;
@@ -2142,6 +2189,8 @@
         }
 
         window.handleAndroidBack = function() {
+            const lm = document.getElementById('landline-modal');
+            if (lm && lm.classList.contains('open')) { closeLandlineModal(); return true; }
             const invoiceModal = document.getElementById('invoice-modal');
             if (invoiceModal && invoiceModal.classList.contains('open')) {
                 closeInvoiceModal();
@@ -2249,7 +2298,8 @@
                 meta: {
                     nextInv: (parsed.meta && Number(parsed.meta.nextInv)) || 1001,
                     nextRec: (parsed.meta && Number(parsed.meta.nextRec)) || 2001
-                }
+                },
+                landlineReminders: (parsed.landlineReminders && typeof parsed.landlineReminders === 'object') ? parsed.landlineReminders : {}
             };
         }
 
@@ -2281,7 +2331,8 @@
                 state = {
                     cafes: [], recharges: [], deliveries: [], payments: [], expenses: [],
                     settings: { ...state.settings },
-                    meta: { nextInv: 1001, nextRec: 2001 }
+                    meta: { nextInv: 1001, nextRec: 2001 },
+                    landlineReminders: {}
                 };
                 saveState();
                 refreshAll();
@@ -3093,16 +3144,17 @@ ${footer}`;
             const id = document.getElementById('cafe-id').value;
             const name = document.getElementById('cafe-name').value.trim();
             const phone = toLatinDigits(document.getElementById('cafe-phone').value.trim());
+            const landline = toLatinDigits(document.getElementById('cafe-landline').value.trim());
             const packageName = document.getElementById('cafe-package').value.trim();
             const cardValue = parseFloat(document.getElementById('cafe-card-value').value) || 0;
             if (!name || !phone || !packageName) return;
 
             if (id) {
                 const idx = state.cafes.findIndex(c => c.id === id);
-                if (idx !== -1) state.cafes[idx] = { id, name, phone, packageName, cardValue };
+                if (idx !== -1) state.cafes[idx] = { id, name, phone, landline, packageName, cardValue };
                 showToast('تم تحديث بيانات الكافيه');
             } else {
-                state.cafes.unshift({ id: genId('cafe'), name, phone, packageName, cardValue });
+                state.cafes.unshift({ id: genId('cafe'), name, phone, landline, packageName, cardValue });
                 showToast('تم حفظ بيانات الكافيه بنجاح');
             }
             saveState();
@@ -3116,6 +3168,7 @@ ${footer}`;
             document.getElementById('cafe-id').value = c.id;
             document.getElementById('cafe-name').value = c.name;
             document.getElementById('cafe-phone').value = c.phone;
+            document.getElementById('cafe-landline').value = c.landline || '';
             document.getElementById('cafe-package').value = c.packageName;
             document.getElementById('cafe-card-value').value = c.cardValue;
             document.getElementById('cafe-form-title').innerHTML = `<span class="title-badge bg-amber-soft">✎</span> تعديل بيانات الكافيه`;
@@ -3143,35 +3196,28 @@ ${footer}`;
         }
 
         function renderCafes() {
+            renderLandlineBanner();
             const q = (document.getElementById('cafe-search').value || '').trim().toLowerCase();
-            const list = state.cafes.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q));
+            const list = state.cafes.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || (c.landline && String(c.landline).includes(q)));
             document.getElementById('cafes-count').textContent = list.length;
             const box = document.getElementById('cafes-list');
-
-            if (!list.length) {
-                box.innerHTML = `<div class="empty-state">لا توجد كافيهات مطابقة</div>`;
-                return;
-            }
-
+            if (!list.length) { box.innerHTML = '<div class="empty-state">لا توجد كافيهات مطابقة</div>'; return; }
+            const curKey = getCurrentMonthKey();
             box.innerHTML = list.map(c => {
                 const debt = getCafeDebt(c.id);
-                return `
-                <div class="item-card">
+                const hasLL = !!(c.landline && String(c.landline).trim());
+                const llSent = hasLL && isLandlineReminderSent(c.id, curKey);
+                return `<div class="item-card">
                     <div class="item-top">
                         <div>
                             <div class="item-title">${escHtml(c.name)}</div>
                             <div class="item-sub text-blue" style="font-weight:700;">${escHtml(c.packageName)}</div>
+                            ${hasLL ? `<div class="landline-chip">☎ ${escHtml(c.landline)}</div>` : ''}
                         </div>
-                        <a href="tel:${escHtml(c.phone)}" class="phone-link">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                            <span>${escHtml(c.phone)}</span>
-                        </a>
+                        <a href="tel:${escHtml(c.phone)}" class="phone-link"><span>${escHtml(c.phone)}</span></a>
                     </div>
                     <div class="grid-2">
-                        <div class="metrics-box">
-                            <span class="metric-lbl">قيمة الكروت</span>
-                            <span class="metric-val">${fmtMoney(c.cardValue)}</span>
-                        </div>
+                        <div class="metrics-box"><span class="metric-lbl">قيمة الكروت</span><span class="metric-val">${fmtMoney(c.cardValue)}</span></div>
                         <div class="metrics-box" style="background:${debt > 0 ? 'var(--red-soft)' : 'var(--green-soft)'};">
                             <span class="metric-lbl" style="color:${debt > 0 ? 'var(--red)' : 'var(--green)'};">إجمالي المتبقي</span>
                             <span class="metric-val" style="color:${debt > 0 ? 'var(--red)' : 'var(--green)'};">${fmtMoney(debt)}</span>
@@ -3180,6 +3226,7 @@ ${footer}`;
                     <div class="item-actions space-between">
                         <div style="display:flex;gap:6px;flex-wrap:wrap;">
                             <button type="button" class="action-pill action-wa" onclick="openCafeDirectChat('${c.id}')">${WA_ICON_SVG}<span>واتساب</span></button>
+                            ${hasLL ? `<button type="button" class="action-pill action-landline" onclick="sendLandlineReminderForCafe('${c.id}')">☎ <span>${llSent ? 'تذكير الأرضي ✓' : 'تذكير الأرضي'}</span></button>` : ''}
                             ${debt > 0 ? `<button type="button" class="action-pill action-stmt" onclick="openCafeStatement('${c.id}')">كشف حساب</button>` : ''}
                         </div>
                         <div style="display:flex;gap:6px;">
@@ -3189,6 +3236,106 @@ ${footer}`;
                     </div>
                 </div>`;
             }).join('');
+        }
+
+        const ARABIC_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+        function getCurrentMonthKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+        function getMonthArabicName(k) { const p = String(k || getCurrentMonthKey()).split('-'); return ARABIC_MONTHS[Math.max(0, Math.min(11, (parseInt(p[1], 10) || 1) - 1))]; }
+        function getLandlineCafes() { return state.cafes.filter(c => c.landline && String(c.landline).trim().length > 0); }
+        function isLandlineReminderSent(id, k) { const m = k || getCurrentMonthKey(); return !!(state.landlineReminders && state.landlineReminders[m] && state.landlineReminders[m][id]); }
+        function setLandlineReminderSent(id, k, sent) {
+            const m = k || getCurrentMonthKey();
+            if (!state.landlineReminders || typeof state.landlineReminders !== 'object') state.landlineReminders = {};
+            if (!state.landlineReminders[m]) state.landlineReminders[m] = {};
+            if (sent) state.landlineReminders[m][id] = todayStr(); else delete state.landlineReminders[m][id];
+            saveState();
+        }
+        function buildLandlineReminderMessage(num, k) {
+            const lrm = '\u200E';
+            return `نذكرك بسداد فاتورة خطك الأرضي رقم ${lrm}${toLatinDigits(String(num || '').trim())}${lrm} لضمان استمرار الخدمة يرجى السداد قبل 25 من شهر ${getMonthArabicName(k)} الجاري تجاهل الرسالة لو تم الدفع`;
+        }
+        function sendLandlineReminderForCafe(id, k) {
+            const c = getCafe(id);
+            if (!c || !c.landline) { showToast('سجّل رقم التليفون الأرضي أولاً', 'error'); return; }
+            const wa = formatWhatsAppPhone(c.phone);
+            if (!wa || wa.length < 10) { showToast('رقم واتساب العميل غير مكتمل', 'error'); return; }
+            const m = k || getCurrentMonthKey();
+            setLandlineReminderSent(c.id, m, true);
+            renderLandlineBanner(); renderCafes();
+            const md = document.getElementById('landline-modal');
+            if (md && md.classList.contains('open')) renderLandlineModalList();
+            launchWhatsAppChat(wa, buildLandlineReminderMessage(c.landline, m));
+        }
+        function toggleLandlineSentStatus(id) {
+            const m = (document.getElementById('ll-month-select') || {}).value || getCurrentMonthKey();
+            setLandlineReminderSent(id, m, !isLandlineReminderSent(id, m));
+            renderLandlineBanner(); renderCafes(); renderLandlineModalList();
+        }
+        function renderLandlineBanner() {
+            const b = document.getElementById('landline-reminder-banner');
+            if (!b) return;
+            const lines = getLandlineCafes();
+            if (!lines.length) { b.classList.add('hidden'); return; }
+            b.classList.remove('hidden', 'due-soon', 'due-today');
+            const day = new Date().getDate(), m = getCurrentMonthKey(), mn = getMonthArabicName(m);
+            const sent = lines.filter(c => isLandlineReminderSent(c.id, m)).length, pend = lines.length - sent;
+            const t = document.getElementById('ll-banner-title'), s = document.getElementById('ll-banner-sub');
+            if (day === 25 && pend > 0) { b.classList.add('due-today'); t.textContent = `⏰ اليوم 25 ${mn}: تذكير فواتير الأرضي`; s.textContent = `متبقي ${pend} من ${lines.length} خط`; }
+            else if (day >= 20 && day < 25 && pend > 0) { b.classList.add('due-soon'); t.textContent = `📅 اقترب 25 ${mn} — تذكير فواتير الأرضي`; s.textContent = `تم إرسال ${sent} من ${lines.length} (متبقي ${pend})`; }
+            else if (pend === 0) { t.textContent = `✅ تم إرسال تذكير الأرضي لشهر ${mn}`; s.textContent = `مكتمل لجميع الخطوط (${lines.length} خط)`; }
+            else { t.textContent = `☎️ تذكير فاتورة الأرضي (قبل 25 ${mn})`; s.textContent = `${lines.length} خط مسجّل • تم إرسال ${sent} هذا الشهر`; }
+        }
+        function openLandlineModal() {
+            const sel = document.getElementById('ll-month-select'), now = new Date(), prev = sel.value;
+            sel.innerHTML = '';
+            for (let off = -1; off <= 2; off++) {
+                const d = new Date(now.getFullYear(), now.getMonth() + off, 1);
+                const opt = document.createElement('option');
+                opt.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                opt.textContent = `${ARABIC_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+                sel.appendChild(opt);
+            }
+            sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : getCurrentMonthKey();
+            renderLandlineModalList();
+            document.getElementById('landline-modal').classList.add('open');
+        }
+        function closeLandlineModal() { document.getElementById('landline-modal').classList.remove('open'); }
+        function renderLandlineModalList() {
+            const m = (document.getElementById('ll-month-select') || {}).value || getCurrentMonthKey();
+            const lines = getLandlineCafes(), sent = lines.filter(c => isLandlineReminderSent(c.id, m)).length;
+            const pend = lines.filter(c => !isLandlineReminderSent(c.id, m));
+            document.getElementById('ll-progress-text').value = `${sent} / ${lines.length} تم إرساله`;
+            document.getElementById('ll-preview-box').innerHTML = `<div style="font-weight:800;color:var(--brand-blue);margin-bottom:2px;">معاينة نص الرسالة:</div><div>${escHtml(buildLandlineReminderMessage(lines.length ? lines[0].landline : '03xxxxxxx', m))}</div>`;
+            const nb = document.getElementById('ll-send-next-btn');
+            nb.disabled = !pend.length; nb.style.opacity = pend.length ? '1' : '0.6';
+            nb.innerHTML = !lines.length ? '<span>لا توجد خطوط أرضية مسجلة</span>' : (!pend.length ? '<span>تم الإرسال لجميع الخطوط ✓</span>' : `${WA_ICON_SVG}<span>إرسال للخط التالي: ${escHtml(pend[0].name)} (متبقي ${pend.length})</span>`);
+            const box = document.getElementById('ll-lines-list');
+            box.innerHTML = !lines.length ? '<div class="empty-state">أضف رقم الأرضي للكافيهات أولاً</div>' : lines.map(c => {
+                const ok = isLandlineReminderSent(c.id, m);
+                return `<div class="ll-row ${ok ? 'sent' : ''}">
+                    <div>
+                        <div style="font-size:13px;font-weight:800;">${escHtml(c.name)}</div>
+                        <div style="font-size:11.5px;color:var(--purple);font-weight:800;direction:ltr;text-align:right;">☎ ${escHtml(c.landline)}</div>
+                        <div style="font-size:11px;color:var(--text-muted);">${ok ? '✅ تم الإرسال' : '⏳ لم يُرسل'}</div>
+                    </div>
+                    <div style="display:flex;gap:5px;">
+                        <button type="button" class="action-pill action-wa" onclick="sendLandlineReminderForCafe('${c.id}','${m}')">${WA_ICON_SVG}<span>${ok ? 'إعادة' : 'إرسال'}</span></button>
+                        <button type="button" class="action-pill action-edit" onclick="toggleLandlineSentStatus('${c.id}')">${ok ? 'تراجع' : 'تم'}</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function sendNextLandlineReminder() {
+            const m = (document.getElementById('ll-month-select') || {}).value || getCurrentMonthKey();
+            const nxt = getLandlineCafes().find(c => !isLandlineReminderSent(c.id, m));
+            if (!nxt) { showToast('تم الإرسال لجميع الخطوط ✓'); return; }
+            sendLandlineReminderForCafe(nxt.id, m);
+        }
+        function resetLandlineMonthStatus() {
+            const m = (document.getElementById('ll-month-select') || {}).value || getCurrentMonthKey();
+            if (state.landlineReminders && state.landlineReminders[m]) { delete state.landlineReminders[m]; saveState(); }
+            renderLandlineBanner(); renderCafes(); renderLandlineModalList();
+            showToast('تمت إعادة ضبط حالة الشهر', 'info');
         }
 
         /* ==========================================
@@ -3910,6 +4057,11 @@ ${footer}`;
             loadState();
             syncAutoOpenCheckboxes();
             refreshAll();
+            const td = new Date().getDate();
+            if (td >= 20 && td <= 25) {
+                const pend = getLandlineCafes().filter(c => !isLandlineReminderSent(c.id, getCurrentMonthKey()));
+                if (pend.length > 0) showToast(`تذكير يوم 25: يوجد ${pend.length} خط أرضي بانتظار إرسال رسالة الفاتورة`, 'info');
+            }
         });
     </script>
 </body>
